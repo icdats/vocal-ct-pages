@@ -3,87 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>声带CT · Vocal CT — 实时视听声乐可视化练唱相机</title>
+  <title>声带CT · Vocal CT</title>
   <style>
     :root { color-scheme: dark; }
     body {
       margin: 0;
       padding: 48px 20px 72px;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      background: radial-gradient(circle at 50% 0%, #1e2636 0%, #11151d 65%);
+      background: #12161f;
       color: #eef1f7;
-      line-height: 1.7;
+      line-height: 1.68;
     }
-    main { max-width: 720px; margin: 0 auto; }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(248,218,158,0.14);
-      border: 1px solid rgba(248,218,158,0.38);
-      color: #f8da9e;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-    h1 { font-size: 32px; margin: 0 0 8px; color: #ffffff; letter-spacing: -0.02em; }
-    .sub { font-size: 16.5px; color: rgba(238,241,247,0.78); margin-bottom: 28px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 32px; }
+    main { max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 30px; margin: 0 0 6px; color: #ffffff; }
+    .sub { font-size: 16px; color: rgba(238,241,247,0.72); margin-bottom: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 20px 0 30px; }
     .card {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 18px;
-      padding: 18px 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 16px 18px;
     }
-    .card h3 { margin: 0 0 6px; font-size: 16px; color: #f8da9e; }
+    .card h3 { margin: 0 0 6px; font-size: 15.5px; color: #f8da9e; }
     .card p { margin: 0; font-size: 13.8px; color: rgba(238,241,247,0.82); }
-    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
     .btn {
       display: inline-block;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.10);
-      border: 1px solid rgba(255,255,255,0.20);
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.18);
       color: #ffffff;
       text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
+      font-size: 13.5px;
     }
-    .footer { margin-top: 44px; font-size: 12.5px; color: rgba(238,241,247,0.48); }
+    .footer { margin-top: 40px; font-size: 12.5px; color: rgba(238,241,247,0.46); }
   </style>
 </head>
 <body>
   <main>
-    <div class="badge">iOS 17+ · On-Device Real-Time Vocal Biomechanics</div>
     <h1>声带CT · Vocal CT</h1>
-    <div class="sub">实时视听声乐频谱与发声机理可视化练唱相机 · Real-Time Audiovisual Singing &amp; Mix-Register Camera</div>
+    <div class="sub">唱歌音高与发声状态实时相机（iOS 17+）</div>
 
     <div class="grid">
       <div class="card">
-        <h3>&lt;35ms 本机实时解析</h3>
-        <p>C++20 因果声学引擎 + TrueDepth / Vision 面部追踪，实时呈现基频音高、泛音金属芯、元音空间与 2D 混声声区。</p>
+        <h3>实时音高与发声反馈</h3>
+        <p>清唱时实时显示音高曲线、泛音分布、元音位置、混声区间与口型姿态。</p>
       </div>
       <div class="card">
-        <h3>9:16 1080P 一键出片</h3>
-        <p>8 大模块化声乐组件自由编排，10 款液态玻璃主题皮肤，支持实拍双流录制与相册演唱视频导入。</p>
+        <h3>竖屏录制与视频导入</h3>
+        <p>支持直接录制 1080P 带组件唱歌视频，也可导入相册已有视频生成分析画面。</p>
       </div>
       <div class="card">
-        <h3>施坦威真琴练声与音域测评</h3>
-        <p>内置施坦威三角钢琴真琴跟练、30 秒音域测评与 10 秒发声前后对比，直观验证每一次发声调整。</p>
+        <h3>钢琴跟练与音域测试</h3>
+        <p>内置施坦威钢琴音阶跟练、30 秒音域测试与发声前后对比。</p>
       </div>
       <div class="card">
-        <h3>100% 本机隐私安全</h3>
-        <p>所有面部关键点与演唱音频均在 iPhone 本地芯片实时运算，零人脸数据上传，非医疗声乐教学辅助工具。</p>
+        <h3>本机运算，保护隐私</h3>
+        <p>声音与面部口型全程在手机本地计算，无需登录，不上传录音与人脸数据。</p>
       </div>
     </div>
 
     <div class="links">
-      <a class="btn" href="./support.html">3 分钟上手与技术支持 (Support)</a>
-      <a class="btn" href="./privacy.html">隐私政策与教学声明 (Privacy Policy)</a>
+      <a class="btn" href="./support.html">使用说明与技术支持</a>
+      <a class="btn" href="./privacy.html">隐私政策与免责声明</a>
     </div>
 
     <div class="footer">
-      © 2026 声带CT (Vocal CT) · Contact: 857046566@qq.com
+      © 2026 声带CT (Vocal CT) · 联系邮箱：857046566@qq.com
     </div>
   </main>
 </body>

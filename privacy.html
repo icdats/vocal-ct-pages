@@ -3,90 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>声带CT (Vocal CT) · 隐私政策与声学教学声明 / Privacy Policy</title>
+  <title>声带CT (Vocal CT) · 隐私政策与免责声明</title>
   <style>
     :root { color-scheme: dark; }
     body {
       margin: 0;
-      padding: 36px 20px 72px;
+      padding: 36px 20px 68px;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
       background: #12161f;
       color: #eef1f7;
-      line-height: 1.72;
+      line-height: 1.7;
     }
-    main { max-width: 740px; margin: 0 auto; }
+    main { max-width: 700px; margin: 0 auto; }
     nav { margin-bottom: 22px; font-size: 13.5px; }
     nav a { color: #a6d4f8; text-decoration: none; margin-right: 16px; }
-    h1 { font-size: 24px; color: #f8f9fc; margin-bottom: 6px; }
-    h2 { font-size: 17px; color: #f8da9e; margin-top: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
-    p, li { font-size: 14.5px; color: rgba(248,249,252,0.86); }
-    .meta { font-size: 12.5px; color: rgba(248,249,252,0.54); margin-bottom: 24px; }
+    h1 { font-size: 22px; color: #f8f9fc; margin-bottom: 6px; }
+    h2 { font-size: 16px; color: #f8da9e; margin-top: 24px; margin-bottom: 8px; }
+    p, li { font-size: 14px; color: rgba(248,249,252,0.85); }
+    ul { padding-left: 20px; margin: 8px 0; }
+    .meta { font-size: 12.5px; color: rgba(248,249,252,0.52); margin-bottom: 20px; }
     .box {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(248,218,158,0.28);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin: 18px 0;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(248,218,158,0.24);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 14px;
     }
-    .divider { margin: 42px 0 28px; border-top: 1px solid rgba(255,255,255,0.14); }
-    code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px; font-size: 13px; }
+    .divider { margin: 36px 0 24px; border-top: 1px solid rgba(255,255,255,0.12); }
+    code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
   </style>
 </head>
 <body>
   <main>
     <nav>
-      <a href="./index.html">声带CT · Vocal CT 首页</a>
-      <a href="./support.html">使用指南与技术支持 / Support</a>
-      <a href="./privacy.html"><strong>隐私政策 / Privacy Policy</strong></a>
+      <a href="./index.html">首页</a>
+      <a href="./support.html">使用说明与支持</a>
+      <a href="./privacy.html"><strong>隐私政策</strong></a>
     </nav>
 
-    <h1>声带CT（Vocal CT）隐私政策与声学教学声明</h1>
-    <div class="meta">生效日期：2026 年 12 月 30 日 · 应用名称：声带CT / Vocal CT (Bundle ID: com.renxiangnan.vocalct)</div>
+    <h1>声带CT（Vocal CT）隐私政策与免责声明</h1>
+    <div class="meta">更新日期：2026 年 12 月 30 日 · Bundle ID: com.renxiangnan.vocalct</div>
 
     <div class="box">
-      <strong>核心隐私承诺（TrueDepth 面部数据与麦克风音频 100% 本机处理）</strong><br/>
-      声带CT（Vocal CT）的所有音频信号处理与面部口型/头姿关键点追踪均 100% 在您的 iPhone 本地芯片内存中实时完成。我们<strong>绝不录制上传、绝不持久化存储人脸三维网格或生物识别特征，也绝不将您的面部数据或演唱录音发送至任何远程服务器或任何第三方</strong>。
+      简要说明：声带CT 的音频分析与面部口型检测均在您的 iPhone 本地完成，不会上传您的演唱录音、照片或人脸数据。
     </div>
 
-    <h2>1. 摄像头与 TrueDepth 面部追踪数据说明（Apple Guideline 2.5.1 / 5.1.1）</h2>
+    <h2>1. 摄像头与面部数据（TrueDepth / Vision）</h2>
     <ul>
-      <li><strong>使用目的</strong>：应用调用前置 TrueDepth（ARKit <code>ARFaceTrackingConfiguration</code>）或 Vision 面部特征点框架，仅用于实时读取张口度（<code>jawOpen</code>）、圆唇/横咧唇形（<code>mouthFunnel / mouthPucker / mouthStretch</code>）及头部俯仰角度（<code>headPitch</code>），从而在练唱取景器上实时提示高音仰头与扁嘴代偿，并辅助剥离圆唇动作对声道共振峰的干扰。</li>
-      <li><strong>存储与生命周期</strong>：上述面部表情系数仅在每一视频帧的设备本地 RAM 中参与瞬时数值运算并立即释放；除非您主动点击红色录像按钮将视频作品保存在您本机的沙盒「作品库」或导出到您自己的系统相册，应用不会保存任何人脸图像或面部拓扑数据。</li>
-      <li><strong>零第三方共享</strong>：面部追踪数据绝不用于身份识别、广告画像或营销追踪，绝不传输给任何服务器或第三方 SDK，亦不在多台设备间云端同步。</li>
+      <li><strong>用途</strong>：调用前置深感摄像头（ARKit TrueDepth）或后置摄像头（Vision），仅用于实时读取张口幅度、唇形和头部俯仰角，提示唱高音时的仰头或扁嘴习惯。</li>
+      <li><strong>存储与共享</strong>：面部参数仅在当前画面帧的手机内存中参与实时计算，算完即释放；不保存人脸网格或生物识别特征，不上传服务器，也不与任何第三方共享。</li>
     </ul>
 
-    <h2>2. 麦克风音频与相册权限说明</h2>
+    <h2>2. 麦克风与系统相册</h2>
     <ul>
-      <li><strong>麦克风（NSMicrophoneUsageDescription）</strong>：用于本机实时提取演唱干声的基频音高（F0）、谐波泛音谱与共振峰特征，音频流仅在本机离线计算。</li>
-      <li><strong>系统相册（NSPhotoLibraryAddUsageDescription / PhotosPicker）</strong>：仅在您主动点击「保存视频/体检卡到相册」或主动选择一段本地视频导入生成声带CT画面时按次访问本机文件，所有合成渲染均在本机完成。</li>
+      <li><strong>麦克风</strong>：用于本机实时计算音高、泛音与共振峰，音频仅在本机处理。</li>
+      <li><strong>相册</strong>：仅在您主动点击“保存到相册”，或主动从相册选择视频导入分析时按次读取/写入，所有视频合成均在本机完成。</li>
     </ul>
 
-    <h2>3. 匿名产品体验诊断与主动反馈</h2>
+    <h2>3. 匿名统计与问题反馈</h2>
     <ul>
-      <li>为定位应用闪退及优化不同耳机路由体验，应用仅通过随机生成的本地安装匿名标识符收集不含个人身份信息（无手机号、无姓名、无 Apple ID、无广告标识符 IDFA、无音频或面部数据）的基础交互与稳定性统计（如组件开关频次、视频导出成功率及系统 <code>MetricKit</code> 崩溃诊断）。应用不进行任何跨应用追踪（<code>NSPrivacyTracking = false</code>）。</li>
-      <li>当您在应用内主动点击发送「问题反馈建议」时，仅发送您主动输入的文字、选填联系方式及匿名音频路由快照，绝不包含任何录音或画面。</li>
+      <li>本应用无需注册登录，不收集姓名、手机号或广告标识符（IDFA），不进行跨应用追踪（<code>NSPrivacyTracking = false</code>）。</li>
+      <li>为排查闪退与改进功能，应用仅收集匿名的基础功能使用计数与系统崩溃日志（Apple MetricKit）。当您主动提交“问题反馈”时，仅发送您填写的文字、选填联系方式及音频路由状态，不含任何录音或画面。</li>
     </ul>
 
-    <h2>4. 非医疗器械与声乐教学可视化声明（Apple Guideline 1.4.1）</h2>
+    <h2>4. 非医疗用途声明</h2>
     <ul>
-      <li>声带CT（Vocal CT）是一款<strong>音乐声乐发声练习与音频频谱可视化创作相机工具，不属于医疗器械</strong>（名称中的“CT”代表声学频谱切面可视化艺术风格）。</li>
-      <li><strong>物理实测 vs 声学机理趋势透明边界</strong>：界面中的基频 F0/音准音分、颤音速率（健康参考 4.5–7 Hz）、谐噪比 HNR、2.5–3.5 kHz 歌手共振峰、H1–H8 泛音柱及口型/头颈角度属于<strong>物理实测</strong>；而「相对喉位升降、TA:CT 混声肌力协同与 2D 声区、真声带闭合度及假声带状态」动画属于基于声学-视觉信号联合反推的<strong>声乐教学机理趋势示意图</strong>，不可用于任何临床医学诊断或替代医院电子喉镜检查。若练唱中出现持续咽喉不适或声嘶，请立即停唱休息并就医。</li>
+      <li>声带CT 是唱歌练习与音频可视化工具，<strong>不是医疗器械</strong>（名称中的“CT”仅指声学频谱切面视觉风格）。</li>
+      <li>界面中的音高、颤音、谐噪比、泛音与口型角度为实测值；喉位、混声肌力比例与声带闭合动画为基于声音和口型推算的教学参考示意图，不能用于医学诊断或替代医院喉镜检查。练唱时如感嗓音持续疼痛或嘶哑，请停止练习并就医。</li>
     </ul>
 
-    <h2>5. 您的本地数据控制权与联系方式</h2>
+    <h2>5. 本地数据管理与联系方式</h2>
     <ul>
-      <li>您可随时在应用「作品」页单条或批量删除任何本地作品，或在「设置」中一键重置个人声道校准参数；卸载本应用将彻底清除本机沙盒内的全部本地数据。</li>
-      <li>开发者联系与隐私咨询邮箱：<code>857046566@qq.com</code></li>
+      <li>您可在应用「作品」页随时删除本地录制内容，或在「设置」中重置个人校准数据；卸载应用将删除本机沙盒内的全部数据。</li>
+      <li>联系邮箱：<code>857046566@qq.com</code></li>
     </ul>
 
     <div class="divider"></div>
 
-    <h1>Vocal CT — English Privacy Policy &amp; Non-Medical Disclosure</h1>
-    <div class="meta">Effective Date: December 30, 2026 · Bundle ID: com.renxiangnan.vocalct</div>
-    <p><strong>1. On-Device TrueDepth &amp; Camera Processing:</strong> Vocal CT uses Apple ARKit TrueDepth (<code>ARFaceTrackingConfiguration</code>) and Vision landmarks strictly in volatile device RAM to measure jaw aperture, lip rounding/spreading, and head pitch angle for live singing posture feedback. Raw facial geometry and blendshape coefficients are <strong>never stored persistently, never uploaded to any server, and never shared with any third party</strong>.</p>
-    <p><strong>2. On-Device Microphone &amp; Photo Library:</strong> All vocal pitch (F0), harmonic spectrum, and LPC formant DSP calculations run 100% locally on your iPhone. Videos and report cards are saved locally and exported to your Photo Library only when explicitly initiated by you.</p>
-    <p><strong>3. Anonymous Diagnostics:</strong> Vocal CT does not require account registration, does not collect IDFA, and performs zero cross-app tracking (<code>NSPrivacyTracking = false</code>). Only anonymous installation-scoped feature usage counts, user-submitted feedback text, and Apple MetricKit crash diagnostics are collected to improve app stability.</p>
-    <p><strong>4. Non-Medical Music Education Tool (Guideline 1.4.1):</strong> Vocal CT is a music and vocal-pedagogy visualization tool, <strong>not a medical device</strong>. Laryngeal and vocal-fold animations represent acoustic-biomechanical trend illustrations for singing practice and do not provide medical diagnosis. Contact: <code>857046566@qq.com</code>.</p>
+    <h1>Vocal CT — Privacy Policy &amp; Non-Medical Notice</h1>
+    <div class="meta">Updated: December 30, 2026 · Bundle ID: com.renxiangnan.vocalct</div>
+    <p><strong>1. Camera &amp; TrueDepth Data:</strong> Vocal CT uses Apple ARKit TrueDepth and Vision landmarks on-device in volatile RAM solely to measure jaw opening, lip shape, and head tilt during singing practice. Face geometry and blendshape values are never stored persistently, never uploaded to any server, and never shared with third parties.</p>
+    <p><strong>2. Microphone &amp; Photos:</strong> Audio pitch and formant analysis run locally on your iPhone. Videos and report cards are saved to your Photo Library only when you tap save.</p>
+    <p><strong>3. Diagnostics:</strong> No account login is required, no IDFA is collected, and cross-app tracking is disabled (<code>NSPrivacyTracking = false</code>). Only anonymous feature counts, user-submitted feedback text, and Apple MetricKit crash logs are collected.</p>
+    <p><strong>4. Non-Medical Tool:</strong> Vocal CT is a music and singing practice tool, not a medical device. Vocal-fold and larynx animations are acoustic teaching illustrations and do not provide medical diagnosis. Contact: <code>857046566@qq.com</code>.</p>
   </main>
 </body>
 </html>
