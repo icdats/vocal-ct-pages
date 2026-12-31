@@ -5,20 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>声带CT · Vocal CT — 实时声乐相机</title>
   <meta name="description" content="让每一次发声，清晰可见。实时捕捉音高音准、混声状态、泛音共鸣与口型姿态的 iOS 声乐相机。" />
-  <meta name="theme-color" content="#070a0f" />
+  <meta name="theme-color" content="#06080c" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./app-icon.png" />
   <style>
     :root {
       color-scheme: dark;
-      /* Exact Brand Palette Sampled from AppIcon-1024.png */
-      --bg: #070a0f;
-      --bg-card: #0c1018;
-      --fg: #f5f7fb;
-      --fg-muted: #858d9d;
-      --fg-dim: #4c5363;
-      --line: rgba(200, 216, 240, 0.085);
-      --line-hi: rgba(214, 226, 245, 0.18);
+      --bg: #06080c;
+      --fg: #f4f6fa;
+      --fg-muted: #7f8796;
+      --fg-dim: #464d5c;
+      --hairline: rgba(255, 255, 255, 0.075);
       --icon-cyan: #70c4ff;
       --icon-violet: #a89afc;
       --icon-gold: #fcdca6;
@@ -44,10 +41,18 @@
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: none; }
 
+    /* Subtle Horizontal Fade Hairline Divider (replaces boxed containers) */
+    .section-divider {
+      max-width: 1240px;
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.08) 75%, transparent 100%);
+    }
+
     /* GPU-Only Smooth Scroll Entrance */
     .fade-up {
       opacity: 0;
-      transform: translate3d(0, 24px, 0);
+      transform: translate3d(0, 22px, 0);
       transition:
         opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
         transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
@@ -58,28 +63,28 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* 1. FULL-WIDTH EXPANSIVE NAVBAR */
-    .nav-shell {
+    /* 1. SEAMLESS BORDERLESS HEADER (Exact Detail / Apple openness — ZERO plastic box) */
+    .header-fixed {
       position: fixed;
-      top: 16px;
+      top: 0;
       left: 0;
       right: 0;
       z-index: 100;
-      padding: 0 28px;
-      pointer-events: none;
+      transition: background 0.32s ease, border-color 0.32s ease, backdrop-filter 0.32s ease;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+    }
+    .header-fixed.scrolled {
+      background: rgba(6, 8, 12, 0.78);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-bottom-color: rgba(255, 255, 255, 0.06);
     }
     .navbar {
-      pointer-events: auto;
       max-width: 1320px;
       margin: 0 auto;
-      height: 58px;
-      padding: 0 14px 0 20px;
-      border-radius: 14px;
-      background: rgba(11, 15, 22, 0.72);
-      backdrop-filter: blur(24px) saturate(165%);
-      -webkit-backdrop-filter: blur(24px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.085);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      height: 68px;
+      padding: 0 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -89,91 +94,93 @@
       align-items: center;
       gap: 11px;
       font-size: 15.5px;
-      font-weight: 640;
+      font-weight: 620;
       letter-spacing: -0.015em;
     }
     .nav-logo img {
-      width: 29px;
-      height: 29px;
-      border-radius: 7.5px;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 18px rgba(112, 196, 255, 0.18);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
     }
     .nav-logo-en {
       font-size: 12px;
       color: var(--fg-muted);
-      font-weight: 500;
-      margin-left: 3px;
+      font-weight: 450;
+      margin-left: 2px;
     }
     .nav-center {
       display: flex;
       align-items: center;
-      gap: 36px;
+      gap: 38px;
       font-size: 13.5px;
-      color: rgba(238, 242, 250, 0.72);
+      color: rgba(235, 240, 248, 0.64);
     }
     .nav-center a { transition: color 0.18s ease; }
     .nav-center a:hover { color: #ffffff; }
 
-    /* Tactile Platinum Button with Subtle Tri-Spectrum Hover Halo */
-    .btn-platinum {
+    /* Clean Matte Tactile Buttons (Zero glossy plastic bevels) */
+    .btn-nav {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f4f6fa;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 560;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-nav:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+
+    .btn-primary {
       appearance: none;
       border: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      height: 36px;
-      padding: 0 16px;
-      border-radius: 9px;
-      background: linear-gradient(180deg, #f8faff 0%, #dce1ec 100%);
-      color: #080b10;
-      font-size: 13px;
-      font-weight: 630;
-      letter-spacing: -0.01em;
-      box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.95) inset,
-        0 4px 16px rgba(0, 0, 0, 0.42);
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-    }
-    .btn-platinum:hover {
-      transform: translateY(-1px);
-      box-shadow:
-        0 1px 0 #ffffff inset,
-        0 8px 30px rgba(168, 154, 252, 0.28),
-        0 0 20px rgba(112, 196, 255, 0.22);
-    }
-    .btn-platinum.lg {
       height: 46px;
-      padding: 0 24px;
-      border-radius: 11px;
-      font-size: 15px;
-    }
-    .btn-glass-lg {
-      height: 46px;
-      padding: 0 22px;
-      border-radius: 11px;
+      padding: 0 26px;
+      border-radius: 999px;
+      background: #f4f6fa;
+      color: #06080c;
       font-size: 14.5px;
-      font-weight: 550;
+      font-weight: 620;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .btn-text-link {
+      height: 46px;
+      padding: 0 18px;
+      font-size: 14.5px;
+      font-weight: 520;
+      color: rgba(235, 240, 248, 0.72);
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      color: var(--fg);
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(12px);
-      transition: background 0.2s ease, border-color 0.2s ease;
+      gap: 6px;
+      transition: color 0.2s ease;
     }
-    .btn-glass-lg:hover {
-      background: rgba(255, 255, 255, 0.085);
-      border-color: rgba(255, 255, 255, 0.26);
-    }
+    .btn-text-link:hover { color: #ffffff; }
 
     /* 2. HERO — LIVING APP-ICON CONCENTRIC DIAL & TRI-COLOR GABOR WAVE SHADER */
     .hero {
       position: relative;
       min-height: 98vh;
-      padding: 108px 28px 36px;
+      padding: 118px 28px 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -207,33 +214,20 @@
       max-width: 1040px;
       margin: 0 auto;
     }
-    .eyebrow-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(15, 20, 30, 0.66);
-      border: 1px solid rgba(168, 154, 252, 0.26);
-      box-shadow: 0 0 24px rgba(112, 196, 255, 0.10);
-      font-size: 12.5px;
-      color: rgba(236, 241, 250, 0.84);
-      margin-bottom: 22px;
-      backdrop-filter: blur(12px);
+    /* Borderless Typographic Eyebrow (Zero plastic pill!) */
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(212, 222, 240, 0.48);
+      margin-bottom: 18px;
+      font-weight: 520;
     }
-    .tri-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--icon-cyan), var(--icon-violet), var(--icon-gold));
-      box-shadow: 0 0 10px var(--icon-cyan);
-    }
-
     .hero h1 {
-      font-size: clamp(38px, 5.2vw, 66px);
-      line-height: 1.12;
+      font-size: clamp(38px, 5.3vw, 68px);
+      line-height: 1.1;
       letter-spacing: -0.036em;
-      font-weight: 720;
+      font-weight: 710;
       margin: 0 0 18px;
       color: #ffffff;
     }
@@ -246,21 +240,21 @@
       color: transparent;
     }
     .hero-lead {
-      font-size: clamp(16px, 1.7vw, 18.5px);
+      font-size: clamp(16px, 1.65vw, 18.5px);
       line-height: 1.65;
-      color: rgba(226, 233, 245, 0.68);
-      max-width: 600px;
+      color: rgba(226, 233, 245, 0.62);
+      max-width: 580px;
       margin: 0 auto 30px;
-      font-weight: 420;
+      font-weight: 410;
     }
     .hero-actions {
       display: inline-flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* Unobstructed Optical Dial Stage Window so the Living AppIcon Shader Shines */
     .hero-dial-spacer {
       position: relative;
       z-index: 2;
@@ -270,20 +264,20 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       pointer-events: none;
     }
     .dial-caption {
-      font-size: 11.5px;
-      letter-spacing: 0.14em;
-      color: rgba(214, 224, 242, 0.38);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: rgba(214, 224, 242, 0.30);
       text-transform: uppercase;
     }
 
-    /* Floating Bottom-Right Scan Badge */
+    /* Minimal Corner Scan Badge */
     .corner-qr {
       position: absolute;
-      right: max(36px, calc((100vw - 1320px) / 2 + 24px));
+      right: max(36px, calc((100vw - 1320px) / 2 + 28px));
       bottom: 36px;
       z-index: 5;
       display: flex;
@@ -291,185 +285,133 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0.88;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     }
-    .corner-qr:hover { transform: translateY(-4px) scale(1.04); }
+    .corner-qr:hover { transform: translateY(-3px) scale(1.03); opacity: 1; }
     .corner-qr-note {
-      font-size: 12px;
-      background: linear-gradient(90deg, var(--icon-cyan), var(--icon-gold));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      font-weight: 560;
+      font-size: 11.5px;
+      color: rgba(214, 224, 242, 0.56);
     }
     .corner-qr-box {
-      width: 96px;
-      height: 96px;
+      width: 90px;
+      height: 90px;
       padding: 6px;
-      border-radius: 14px;
+      border-radius: 12px;
       background: #ffffff;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75), 0 0 24px rgba(112, 196, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
     .corner-qr-box img { width: 100%; height: 100%; object-fit: contain; }
 
-    /* 3. WIDE 1280PX STUDIO WORKBENCH */
-    .showcase-wrap {
-      max-width: 1280px;
+    /* 3. OPEN BORDERLESS 1280PX STUDIO STAGE (Zero nested plastic cards!) */
+    .showcase-sec {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 12px 28px 116px;
+      padding: 96px 32px 128px;
       position: relative;
-      z-index: 4;
     }
-    .studio-deck {
-      position: relative;
-      border-radius: 28px;
-      background:
-        radial-gradient(560px 340px at 22% 0%, rgba(112, 196, 255, 0.08), transparent 70%),
-        radial-gradient(560px 340px at 78% 0%, rgba(252, 220, 166, 0.07), transparent 70%),
-        linear-gradient(180deg, #0d121b 0%, #080b11 100%);
-      border: 1px solid var(--line-hi);
-      box-shadow: 0 40px 110px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-      padding: 34px 42px 42px;
-      overflow: hidden;
-    }
-    /* Subtle Tri-Color Hairline Accent on Top Edge of Deck */
-    .studio-deck::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 18%;
-      right: 18%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--icon-cyan), var(--icon-violet), var(--icon-gold), transparent);
-      opacity: 0.75;
-    }
-    .deck-topbar {
+    /* Minimalist Underline Tab Bar (Zero boxed pill frame) */
+    .stage-tabs {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 26px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 36px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 44px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 64px;
     }
-    .deck-dots { display: flex; gap: 8px; }
-    .deck-dots i {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.13);
-      display: block;
-    }
-    .deck-tabs {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid var(--line);
-      gap: 4px;
-    }
-    .deck-tab {
+    .stage-tab {
       appearance: none;
       border: 0;
       background: transparent;
       color: var(--fg-muted);
-      padding: 7px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 560;
+      padding: 0 4px 16px;
+      font-size: 15px;
+      font-weight: 520;
       cursor: pointer;
-      transition: color 0.2s ease, background 0.2s ease;
+      position: relative;
+      transition: color 0.22s ease;
     }
-    .deck-tab:hover { color: #fff; }
-    .deck-tab.active {
-      background: rgba(255, 255, 255, 0.11);
-      color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-    .deck-status {
-      font-size: 12px;
-      color: var(--icon-cyan);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .deck-status::before {
+    .stage-tab:hover { color: rgba(255, 255, 255, 0.88); }
+    .stage-tab.active { color: #ffffff; }
+    .stage-tab::after {
       content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--icon-cyan);
-      box-shadow: 0 0 9px var(--icon-cyan);
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--icon-cyan), var(--icon-violet), var(--icon-gold));
+      transform: scaleX(0);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .stage-tab.active::after { transform: scaleX(1); }
 
-    .deck-stage {
+    .stage-grid {
       display: grid;
-      grid-template-columns: 1fr 314px 1fr;
-      gap: 36px;
+      grid-template-columns: 1fr 324px 1fr;
+      gap: 56px;
       align-items: center;
     }
-    .side-wing {
+    .stage-col {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 48px;
     }
-    .wing-card {
-      padding: 22px 24px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.024);
-      border: 1px solid var(--line);
-      transition: border-color 0.25s ease, background 0.25s ease;
+    /* Borderless Editorial Feature Notes with Subtle Left Hairline Indicator */
+    .editorial-note {
+      padding-left: 20px;
+      border-left: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.3s ease, opacity 0.3s ease;
+      opacity: 0.68;
     }
-    .wing-card.lit {
-      background: rgba(168, 154, 252, 0.055);
-      border-color: rgba(168, 154, 252, 0.34);
+    .editorial-note.lit {
+      opacity: 1;
+      border-left-color: var(--icon-violet);
     }
-    .wing-kicker {
+    .note-kicker {
       font-size: 11px;
-      letter-spacing: 0.1em;
-      background: linear-gradient(90deg, var(--icon-cyan), var(--icon-gold));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      font-weight: 650;
-      margin-bottom: 6px;
-      display: inline-block;
+      letter-spacing: 0.12em;
+      color: var(--fg-dim);
+      margin-bottom: 8px;
+      display: block;
     }
-    .wing-card h3 {
-      font-size: 17.5px;
-      margin: 0 0 6px;
-      letter-spacing: -0.015em;
+    .editorial-note.lit .note-kicker {
+      color: var(--icon-cyan);
     }
-    .wing-card p {
-      font-size: 13.5px;
+    .editorial-note h3 {
+      font-size: 20px;
+      font-weight: 620;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .editorial-note p {
+      font-size: 14.5px;
       color: var(--fg-muted);
       margin: 0;
-      line-height: 1.62;
+      line-height: 1.68;
     }
     #deckWaveCanvas {
       width: 100%;
-      height: 64px;
+      height: 54px;
       display: block;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .center-device {
       position: relative;
-      width: 314px;
+      width: 324px;
       margin: 0 auto;
-      border-radius: 48px;
-      padding: 9px;
-      background: linear-gradient(150deg, #4a5264 0%, #161a23 45%, #2d3342 100%);
+      border-radius: 50px;
+      padding: 8px;
+      background: linear-gradient(155deg, #3c4250 0%, #14171f 48%, #262b36 100%);
       box-shadow:
-        0 34px 90px rgba(0, 0, 0, 0.88),
-        0 0 50px rgba(112, 196, 255, 0.08),
-        0 0 0 1px rgba(255, 255, 255, 0.18),
-        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        0 40px 110px rgba(0, 0, 0, 0.92),
+        0 0 90px rgba(112, 196, 255, 0.07),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
     }
     .center-screen {
       position: relative;
-      border-radius: 40px;
+      border-radius: 42px;
       overflow: hidden;
       aspect-ratio: 760 / 1650;
       background: #06080c;
@@ -491,35 +433,35 @@
       transform: scale(1);
     }
 
-    /* 4. RAYCAST SPOTLIGHT MATRIX INFUSED WITH APP-ICON TRI-COLOR IRIDESCENCE */
+    /* 4. RAYCAST EMERGING-FROM-DARKNESS MATRIX (Ultra-Matte Ghost Keys) */
     .matrix-section {
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 88px 28px 128px;
+      padding: 124px 32px;
       display: grid;
       grid-template-columns: 0.38fr 0.62fr;
-      gap: 56px;
+      gap: 60px;
       align-items: center;
     }
     .matrix-editorial h2 {
       font-size: clamp(26px, 3vw, 35px);
-      line-height: 1.3;
+      line-height: 1.32;
       letter-spacing: -0.026em;
-      font-weight: 650;
+      font-weight: 630;
       margin: 0 0 28px;
     }
     .matrix-editorial h2 span {
       display: block;
       color: var(--fg-muted);
-      font-weight: 500;
-      margin-top: 4px;
+      font-weight: 460;
+      margin-top: 6px;
     }
 
     .keygrid-wrap {
       position: relative;
       padding: 18px;
-      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 52% 50%, #000 44%, rgba(0,0,0,0.45) 74%, transparent 100%);
-      mask-image: radial-gradient(ellipse 84% 82% at 52% 50%, #000 44%, rgba(0,0,0,0.45) 74%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at 52% 50%, #000 44%, rgba(0,0,0,0.42) 74%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 82% at 52% 50%, #000 44%, rgba(0,0,0,0.42) 74%, transparent 100%);
     }
     .keygrid {
       display: grid;
@@ -530,9 +472,9 @@
     .k-cell {
       position: relative;
       min-height: 108px;
-      border-radius: 14px;
-      background: #0a0e15;
-      border: 1px solid rgba(190, 210, 240, 0.055);
+      border-radius: 12px;
+      background: #090b10;
+      border: 1px solid rgba(255, 255, 255, 0.04);
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -540,7 +482,6 @@
       overflow: hidden;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
     }
-    /* Iridescent AppIcon Cyan -> Violet -> Gold Cursor Spotlight */
     .k-cell::before {
       content: "";
       position: absolute;
@@ -548,9 +489,9 @@
       background:
         radial-gradient(
           260px circle at calc(var(--mx, -999px) - var(--cx, 0px)) calc(var(--my, -999px) - var(--cy, 0px)),
-          rgba(112, 196, 255, 0.14),
-          rgba(168, 154, 252, 0.08) 42%,
-          rgba(252, 220, 166, 0.05) 65%,
+          rgba(112, 196, 255, 0.13),
+          rgba(168, 154, 252, 0.07) 42%,
+          rgba(252, 220, 166, 0.04) 65%,
           transparent 78%
         );
       pointer-events: none;
@@ -558,56 +499,48 @@
     .k-ghost {
       align-items: center;
       justify-content: center;
-      color: rgba(200, 214, 238, 0.12);
+      color: rgba(200, 214, 238, 0.10);
       font-size: 16px;
       font-weight: 500;
     }
     .k-ghost small {
       font-size: 10px;
-      color: rgba(200, 214, 238, 0.07);
+      color: rgba(200, 214, 238, 0.055);
       margin-top: 4px;
     }
     .k-feature {
       grid-column: span 2;
       min-height: 138px;
-      background: linear-gradient(180deg, #111622 0%, #0b0f18 100%);
-      border-color: rgba(200, 216, 245, 0.12);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      background: #0c0f15;
+      border-color: rgba(255, 255, 255, 0.085);
     }
     .k-feature:hover {
       transform: translateY(-2px);
-      border-color: rgba(168, 154, 252, 0.36);
+      border-color: rgba(168, 154, 252, 0.30);
     }
-    .k-icon {
-      width: 22px;
-      height: 22px;
-      color: var(--icon-cyan);
-    }
+    .k-icon { width: 20px; height: 20px; color: var(--icon-cyan); }
     .k-feature:nth-of-type(8) .k-icon { color: var(--icon-violet); }
     .k-feature:nth-of-type(9) .k-icon { color: var(--icon-gold); }
     .k-feature:nth-of-type(10) .k-icon { color: var(--emerald); }
     .k-text {
-      font-size: 14.5px;
-      line-height: 1.5;
+      font-size: 14px;
+      line-height: 1.52;
       color: var(--fg-muted);
     }
-    .k-text strong {
-      color: #ffffff;
-      font-weight: 630;
-    }
+    .k-text strong { color: #ffffff; font-weight: 600; }
 
-    /* 5. INTERACTIVE TRI-SPECTRUM 2D MIXING PAD */
+    /* 5. OPEN SEAMLESS 2D MIXING INSTRUMENT (Zero outer wrapper box!) */
     .engine-section {
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 36px 28px 130px;
+      padding: 124px 32px;
     }
     .wide-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 24px;
-      margin-bottom: 36px;
+      margin-bottom: 48px;
       flex-wrap: wrap;
     }
     .wide-head h2 {
@@ -623,24 +556,20 @@
       max-width: 440px;
     }
 
-    .synth-panel {
-      border-radius: 26px;
-      background: linear-gradient(180deg, #0d121c 0%, #080b11 100%);
-      border: 1px solid var(--line-hi);
-      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      padding: 28px;
+    .synth-open {
       display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
-      gap: 28px;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 48px;
+      align-items: stretch;
     }
     .pad-surface {
       position: relative;
       min-height: 340px;
-      border-radius: 18px;
+      border-radius: 16px;
       background:
-        radial-gradient(290px circle at var(--sx, 68%) var(--sy, 28%), rgba(168, 154, 252, 0.18), rgba(112, 196, 255, 0.06) 45%, transparent 70%),
-        #06090e;
-      border: 1px solid var(--line);
+        radial-gradient(290px circle at var(--sx, 68%) var(--sy, 28%), rgba(168, 154, 252, 0.16), rgba(112, 196, 255, 0.05) 45%, transparent 72%),
+        rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.075);
       cursor: grab;
       touch-action: none;
       overflow: hidden;
@@ -650,38 +579,36 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+        linear-gradient(rgba(255,255,255,0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.032) 1px, transparent 1px);
       background-size: 20% 20%;
       pointer-events: none;
     }
     .pad-tag {
       position: absolute;
-      font-size: 11.5px;
-      color: rgba(214, 224, 242, 0.40);
+      font-size: 11px;
+      color: rgba(214, 224, 242, 0.36);
       pointer-events: none;
     }
     .pad-orb {
       position: absolute;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: #ffffff;
       box-shadow:
-        0 0 0 6px rgba(168, 154, 252, 0.20),
-        0 0 26px var(--icon-cyan),
-        0 0 42px var(--icon-gold);
+        0 0 0 6px rgba(168, 154, 252, 0.18),
+        0 0 24px var(--icon-cyan),
+        0 0 38px var(--icon-gold);
       transform: translate3d(-50%, -50%, 0);
       left: 68%;
       top: 28%;
       pointer-events: none;
     }
 
-    .osc-surface {
-      border-radius: 18px;
-      background: #06090e;
-      border: 1px solid var(--line);
-      padding: 24px;
+    /* Borderless Live Oscilloscope Canvas */
+    .osc-open {
+      padding: 8px 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -691,40 +618,42 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
     }
     .osc-title {
-      font-size: 22px;
-      font-weight: 660;
+      font-size: 24px;
+      font-weight: 640;
       letter-spacing: -0.02em;
     }
     .osc-status {
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--icon-cyan);
     }
     #oscCanvas {
       width: 100%;
-      height: 214px;
+      height: 220px;
       display: block;
-      margin: 10px 0;
+      margin: 14px 0;
     }
     .osc-metrics {
       display: flex;
       justify-content: space-between;
       font-size: 12.5px;
       color: var(--fg-muted);
-      border-top: 1px solid var(--line);
-      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 16px;
     }
 
-    /* 6. 10 STUDIO THEMES SMOOTH INERTIA GALLERY */
+    /* 6. BORDERLESS 10-THEME CINEMA GALLERY */
     .gallery-section {
-      padding: 24px 0 128px;
+      padding: 120px 0 132px;
       overflow: hidden;
     }
     .gallery-head-wrap {
-      max-width: 1280px;
-      margin: 0 auto 38px;
-      padding: 0 28px;
+      max-width: 1240px;
+      margin: 0 auto 44px;
+      padding: 0 32px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -739,98 +668,86 @@
     .gallery-mask {
       width: 100%;
       overflow: hidden;
-      padding: 18px 0 28px;
+      padding: 16px 0 28px;
       -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
       mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
     }
     .gallery-rail {
       display: flex;
-      gap: 24px;
+      gap: 28px;
       width: max-content;
       will-change: transform;
     }
-    .skin-frame {
-      width: 256px;
+    .skin-item {
+      width: 248px;
       flex-shrink: 0;
-      border-radius: 28px;
-      padding: 7px;
-      background: linear-gradient(160deg, #283040, #0d1118);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .skin-frame:hover {
-      transform: translate3d(0, -8px, 0) scale(1.025);
-      border-color: rgba(168, 154, 252, 0.42);
-      box-shadow: 0 32px 76px rgba(0, 0, 0, 0.88), 0 0 32px rgba(112, 196, 255, 0.15);
-    }
-    .skin-frame img {
+    .skin-item:hover { transform: translate3d(0, -8px, 0); }
+    .skin-item img {
       width: 100%;
       border-radius: 22px;
       aspect-ratio: 348 / 582;
       object-fit: cover;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
     .skin-meta {
       display: flex;
       justify-content: space-between;
-      padding: 10px 10px 4px;
+      padding: 12px 4px 0;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 560;
+      color: rgba(240, 243, 250, 0.88);
     }
     .skin-meta span:last-child {
       color: var(--fg-muted);
-      font-weight: 450;
+      font-weight: 420;
       font-size: 12px;
     }
 
-    /* 7. WIDE FINAL CTA BANNER & FOOTER */
-    .final-wrap {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 28px 110px;
-    }
-    .final-banner {
+    /* 7. OPEN FULL-BLEED BETA INVITATION (Zero plastic box!) */
+    .final-sec {
       position: relative;
-      border-radius: 28px;
-      padding: 54px 60px;
+      padding: 120px 32px 128px;
       background:
-        radial-gradient(520px 300px at 15% 50%, rgba(112, 196, 255, 0.10), transparent 70%),
-        radial-gradient(520px 300px at 88% 50%, rgba(252, 220, 166, 0.10), transparent 70%),
-        linear-gradient(180deg, #0e131d 0%, #080b12 100%);
-      border: 1px solid var(--line-hi);
-      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        radial-gradient(640px 320px at 78% 50%, rgba(168, 154, 252, 0.09), transparent 72%),
+        radial-gradient(560px 320px at 20% 50%, rgba(112, 196, 255, 0.07), transparent 72%);
+    }
+    .final-inner {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 40px;
+      gap: 48px;
     }
-    .final-banner h2 {
-      font-size: clamp(28px, 3.8vw, 42px);
-      letter-spacing: -0.03em;
-      line-height: 1.16;
-      margin: 0 0 12px;
+    .final-inner h2 {
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -0.032em;
+      line-height: 1.15;
+      margin: 0 0 14px;
     }
-    .final-banner p {
-      font-size: 15.5px;
+    .final-inner p {
+      font-size: 16px;
       color: var(--fg-muted);
-      margin: 0 0 28px;
-      max-width: 470px;
-      line-height: 1.65;
+      margin: 0 0 30px;
+      max-width: 460px;
+      line-height: 1.66;
     }
     .final-qr {
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
     .final-qr-card {
       width: 184px;
       height: 184px;
       padding: 10px;
-      border-radius: 20px;
+      border-radius: 18px;
       background: #ffffff;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
     }
     .final-qr-card img { width: 100%; height: 100%; object-fit: contain; }
 
@@ -839,9 +756,9 @@
       position: fixed;
       inset: 0;
       z-index: 200;
-      background: rgba(5, 7, 11, 0.76);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      background: rgba(5, 7, 11, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       display: grid;
       place-items: center;
       padding: 20px;
@@ -851,10 +768,10 @@
     }
     .modal.open { opacity: 1; pointer-events: auto; }
     .modal-box {
-      width: min(368px, 92vw);
-      border-radius: 26px;
-      background: #0d121b;
-      border: 1px solid var(--line-hi);
+      width: min(360px, 92vw);
+      border-radius: 22px;
+      background: #0c0f16;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       padding: 30px 26px 26px;
       text-align: center;
       box-shadow: 0 36px 90px rgba(0, 0, 0, 0.92);
@@ -864,9 +781,9 @@
     .modal.open .modal-box { transform: translate3d(0, 0, 0) scale(1); }
 
     footer {
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 34px 28px 54px;
+      padding: 34px 32px 54px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 13px;
       color: var(--fg-muted);
@@ -881,19 +798,15 @@
 
     @media (max-width: 1024px) {
       .nav-center, .corner-qr { display: none; }
-      .deck-stage { grid-template-columns: 1fr; }
-      .side-wing { flex-direction: row; }
-      .wing-card { flex: 1; }
-      .matrix-section { grid-template-columns: 1fr; gap: 36px; }
-      .synth-panel { grid-template-columns: 1fr; }
-      .final-banner { flex-direction: column; text-align: center; padding: 40px 28px; }
+      .stage-grid, .matrix-section, .synth-open { grid-template-columns: 1fr; }
+      .stage-col { gap: 28px; }
+      .final-inner { flex-direction: column; text-align: center; }
     }
     @media (max-width: 680px) {
-      .nav-shell { padding: 0 16px; }
-      .hero { min-height: 88vh; padding: 108px 20px 36px; }
-      .showcase-wrap, .matrix-section, .engine-section, .final-wrap { padding-left: 18px; padding-right: 18px; }
-      .studio-deck { padding: 24px 18px 28px; }
-      .side-wing { flex-direction: column; }
+      .navbar { padding: 0 20px; }
+      .hero { min-height: 88vh; padding: 104px 20px 36px; }
+      .showcase-sec, .matrix-section, .engine-section, .final-sec { padding: 72px 20px; }
+      .stage-tabs { gap: 22px; }
       .keygrid { grid-template-columns: repeat(2, 1fr); }
       .k-ghost { display: none; }
       .k-feature { grid-column: span 2; }
@@ -902,9 +815,9 @@
 </head>
 <body>
 
-  <!-- 1. WIDE EXPANSIVE NAVBAR -->
-  <div class="nav-shell">
-    <header class="navbar">
+  <!-- 1. SEAMLESS BORDERLESS TOP BAR -->
+  <header class="header-fixed" id="siteHeader">
+    <div class="navbar">
       <a class="nav-logo" href="#top">
         <img src="./app-icon.png" alt="声带CT" />
         <span>声带CT <span class="nav-logo-en mono">Vocal CT</span></span>
@@ -919,12 +832,12 @@
         <a href="./privacy.html">隐私政策</a>
       </nav>
 
-      <button class="btn-platinum" type="button" data-open-qr>
-        <svg width="13" height="15" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.6.6 2.6.6 1.8-.9 2.4-1.9c.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.1-.8-2.1-3.1zM9.6 3.2c.6-.7 1-1.7.9-2.7-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg>
+      <button class="btn-nav" type="button" data-open-qr>
+        <svg width="12" height="14" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.6.6 2.6.6 1.8-.9 2.4-1.9c.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.1-.8-2.1-3.1zM9.6 3.2c.6-.7 1-1.7.9-2.7-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg>
         <span>获取内测</span>
       </button>
-    </header>
-  </div>
+    </div>
+  </header>
 
   <main id="top">
     <!-- 2. HERO: LIVING APP-ICON CONCENTRIC DIAL & TRI-COLOR GABOR HARMONIC WAVE -->
@@ -932,10 +845,7 @@
       <canvas id="iconShaderCanvas"></canvas>
 
       <div class="hero-copy fade-up visible">
-        <div class="eyebrow-pill">
-          <span class="tri-dot"></span>
-          <span>iOS 17+ 实时声乐相机 · 本机低延迟运算</span>
-        </div>
+        <div class="hero-eyebrow mono">iOS 17+ · Real-Time Vocal Camera</div>
 
         <h1>让每一次发声，<span class="tri-text">清晰可见。</span></h1>
 
@@ -944,20 +854,18 @@
         </p>
 
         <div class="hero-actions">
-          <button class="btn-platinum lg" type="button" data-open-qr>
-            <svg width="15" height="18" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.6.6 2.6.6 1.8-.9 2.4-1.9c.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.1-.8-2.1-3.1zM9.6 3.2c.6-.7 1-1.7.9-2.7-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg>
+          <button class="btn-primary" type="button" data-open-qr>
+            <svg width="14" height="17" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.6.6 2.6.6 1.8-.9 2.4-1.9c.8-1.1 1.1-2.2 1.1-2.3-.1 0-2.1-.8-2.1-3.1zM9.6 3.2c.6-.7 1-1.7.9-2.7-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg>
             <span>获取 TestFlight 内测版</span>
           </button>
-          <a class="btn-glass-lg" href="#studio">查看实机画面</a>
+          <a class="btn-text-link" href="#studio">查看实机画面 →</a>
         </div>
       </div>
 
-      <!-- Dedicated unobstructed stage window where the living AppIcon harmonic dial blooms -->
       <div class="hero-dial-spacer">
         <span class="dial-caption mono">48 kHz Harmonic Resonance · Move cursor to interact</span>
       </div>
 
-      <!-- Subtle floating scan card at bottom right -->
       <div class="corner-qr" data-open-qr title="点击放大内测群二维码">
         <span class="corner-qr-note">微信扫码进内测群 ↓</span>
         <div class="corner-qr-box">
@@ -966,66 +874,64 @@
       </div>
     </section>
 
-    <!-- 3. WIDE 1280PX STUDIO WORKBENCH -->
-    <section class="showcase-wrap fade-up" id="studio">
-      <div class="studio-deck">
-        <div class="deck-topbar">
-          <div class="deck-dots"><i></i><i></i><i></i></div>
-          <div class="deck-tabs" role="tablist">
-            <button class="deck-tab active" type="button" data-deck="0">声带与喉部视图</button>
-            <button class="deck-tab" type="button" data-deck="1">泛音与元音视图</button>
-            <button class="deck-tab" type="button" data-deck="2">前后对比报告</button>
+    <div class="section-divider"></div>
+
+    <!-- 3. OPEN BORDERLESS STUDIO STAGE -->
+    <section class="showcase-sec fade-up" id="studio">
+      <div class="stage-tabs" role="tablist">
+        <button class="stage-tab active" type="button" data-deck="0">声带与喉部视图</button>
+        <button class="stage-tab" type="button" data-deck="1">泛音与元音视图</button>
+        <button class="stage-tab" type="button" data-deck="2">前后对比报告</button>
+      </div>
+
+      <div class="stage-grid">
+        <div class="stage-col">
+          <div class="editorial-note lit" id="wingLeftTop">
+            <span class="note-kicker mono">01 / REGISTER &amp; CLOSURE</span>
+            <h3>混声状态，不再靠猜</h3>
+            <p>直观呈现声门闭合趋势与真假声协同比例，分清通透高音与挤卡发紧。</p>
           </div>
-          <div class="deck-status mono">&lt; 35 ms · 端侧实时分析</div>
+          <div class="editorial-note" id="wingLeftBot">
+            <span class="note-kicker mono">02 / OVERTONES &amp; VIBRATO</span>
+            <h3>高音共鸣与稳定颤音</h3>
+            <p>实时追踪 2.5–3.5 kHz 歌手共振峰与自然颤音波形，有效过滤环境杂音。</p>
+            <canvas id="deckWaveCanvas"></canvas>
+          </div>
         </div>
 
-        <div class="deck-stage">
-          <div class="side-wing">
-            <div class="wing-card lit" id="wingLeftTop">
-              <div class="wing-kicker mono">REGISTER &amp; CLOSURE</div>
-              <h3>混声状态，不再靠猜</h3>
-              <p>直观呈现声门闭合趋势与真假声肌力协同比例，分清通透高音与挤卡发紧。</p>
-            </div>
-            <div class="wing-card" id="wingLeftBot">
-              <div class="wing-kicker mono">OVERTONES &amp; VIBRATO</div>
-              <h3>高音共鸣与稳定颤音</h3>
-              <p>实时追踪 2.5–3.5 kHz 歌手共振峰与自然颤音波形，有效过滤环境杂音干扰。</p>
-              <canvas id="deckWaveCanvas"></canvas>
-            </div>
+        <div class="center-device">
+          <div class="center-screen">
+            <img class="active" id="deckImg0" src="./screen-anatomy.jpg" alt="声带闭合与喉部肌群实机画面" />
+            <img id="deckImg1" src="./screen-acoustics.jpg" alt="泛音金属芯与元音空间实机画面" />
+            <img id="deckImg2" src="./card-compare.jpg" alt="练前练后对比报告卡" />
           </div>
+        </div>
 
-          <div class="center-device">
-            <div class="center-screen">
-              <img class="active" id="deckImg0" src="./screen-anatomy.jpg" alt="声带闭合与喉部肌群实机画面" />
-              <img id="deckImg1" src="./screen-acoustics.jpg" alt="泛音金属芯与元音空间实机画面" />
-              <img id="deckImg2" src="./card-compare.jpg" alt="练前练后对比报告卡" />
-            </div>
+        <div class="stage-col">
+          <div class="editorial-note" id="wingRightTop">
+            <span class="note-kicker mono">03 / TRUEDEPTH POSTURE</span>
+            <h3>口型与姿态实时提醒</h3>
+            <p>利用前置原深感镜头监测张口度与仰头借力，拿麦半遮嘴也能稳定识别。</p>
           </div>
-
-          <div class="side-wing">
-            <div class="wing-card" id="wingRightTop">
-              <div class="wing-kicker mono">TRUEDEPTH POSTURE</div>
-              <h3>口型与姿态实时提醒</h3>
-              <p>利用前置原深感镜头监测张口度与仰头借力习惯，手持麦克风半遮嘴也能稳定识别。</p>
-            </div>
-            <div class="wing-card" id="wingRightBot">
-              <div class="wing-kicker mono">RECORD OR IMPORT</div>
-              <h3>直录成片，也能导入旧视频</h3>
-              <p>单耳戴耳机听伴奏即可录制 1080P 唱歌视频，也支持导入相册视频自动补全分析图层。</p>
-            </div>
+          <div class="editorial-note" id="wingRightBot">
+            <span class="note-kicker mono">04 / RECORD OR IMPORT</span>
+            <h3>直录成片，也能导入旧视频</h3>
+            <p>单耳戴耳机跟伴奏直录 1080P 视频，也支持导入相册视频自动生成分析图层。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. RAYCAST EMERGING-FROM-DARKNESS MATRIX WITH TRI-COLOR IRIDESCENT SPOTLIGHT -->
+    <div class="section-divider"></div>
+
+    <!-- 4. RAYCAST EMERGING-FROM-DARKNESS MATRIX -->
     <section class="matrix-section fade-up" id="architecture">
       <div class="matrix-editorial">
         <h2>
           不止告诉你音准没准。
           <span>更帮你看懂高音卡在哪、怎么练更轻松。</span>
         </h2>
-        <button class="btn-platinum" type="button" data-open-qr>
+        <button class="btn-primary" type="button" data-open-qr style="height:42px; padding:0 22px; font-size:14px;">
           <span>加入首轮内测</span>
           <span>→</span>
         </button>
@@ -1041,20 +947,20 @@
 
           <div class="k-cell k-ghost mono">TA:CT</div>
           <div class="k-cell k-feature">
-            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             <div class="k-text"><strong>毫秒级跟唱反馈.</strong> 小于 35ms 本机低延迟，每一句换声实时同步响应。</div>
           </div>
           <div class="k-cell k-feature">
-            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12h18M12 3v18"/></svg>
+            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12h18M12 3v18"/></svg>
             <div class="k-text"><strong>六档二维混声.</strong> 告别“真假声一条线”，胸混、平衡混、强混、头混一目了然。</div>
           </div>
 
           <div class="k-cell k-feature">
-            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18l5-5 4 4 7-8"/><path d="M15 9h5v5"/></svg>
+            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18l5-5 4 4 7-8"/><path d="M15 9h5v5"/></svg>
             <div class="k-text"><strong>钢琴带练与测音域.</strong> 内置施坦威音阶跟练与 30 秒音域体检，练前练后量化对比。</div>
           </div>
           <div class="k-cell k-feature">
-            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 4v5c0 5-3.2 8.4-7 9-3.8-.6-7-4-7-9V7l7-4z"/></svg>
+            <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 4v5c0 5-3.2 8.4-7 9-3.8-.6-7-4-7-9V7l7-4z"/></svg>
             <div class="k-text"><strong>本机处理零上传.</strong> 无需注册账号，所有录音与面部姿态只留在你的手机里。</div>
           </div>
           <div class="k-cell k-ghost mono">HNR<small>dB</small></div>
@@ -1068,17 +974,19 @@
       </div>
     </section>
 
-    <!-- 5. SPRING-DAMPED INTERACTIVE TRI-SPECTRUM 2D MIXING PAD -->
+    <div class="section-divider"></div>
+
+    <!-- 5. OPEN SEAMLESS 2D MIXING INSTRUMENT -->
     <section class="engine-section fade-up" id="engine">
       <div class="wide-head">
         <div>
-          <div class="wing-kicker mono">INTERACTIVE MIX PAD</div>
+          <span class="note-kicker mono" style="color:var(--icon-cyan); margin-bottom:10px;">INTERACTIVE MIX PAD</span>
           <h2>滑动光标，体验二维混声变化</h2>
         </div>
         <p>横向感受胸声到头声过渡，纵向感受声门闭合强弱，右侧内镜与三色泛音谱实时联动。</p>
       </div>
 
-      <div class="synth-panel">
+      <div class="synth-open">
         <div class="pad-surface" id="synthPad">
           <div class="pad-lines"></div>
           <span class="pad-tag mono" style="top:14px; left:16px;">↑ 闭合集中 · 高频泛音明亮</span>
@@ -1088,7 +996,7 @@
           <div class="pad-orb" id="synthOrb"></div>
         </div>
 
-        <div class="osc-surface">
+        <div class="osc-open">
           <div class="osc-head">
             <div class="osc-title" id="oscTitle">强混金属芯 · A#4</div>
             <div class="osc-status mono" id="oscStatus">2.9kHz 共振峰聚焦</div>
@@ -1103,11 +1011,13 @@
       </div>
     </section>
 
-    <!-- 6. 10 STUDIO THEMES SMOOTH INERTIA GALLERY -->
+    <div class="section-divider"></div>
+
+    <!-- 6. BORDERLESS 10 STUDIO THEMES GALLERY -->
     <section class="gallery-section fade-up" id="skins">
       <div class="gallery-head-wrap">
         <div>
-          <div class="wing-kicker mono">10 VISUAL THEMES</div>
+          <span class="note-kicker mono" style="color:var(--icon-gold); margin-bottom:10px;">10 VISUAL THEMES</span>
           <h2>十款实拍主题，适配不同曲风</h2>
         </div>
         <p style="font-size:15px; color:var(--fg-muted); margin:0;">组件位置与大小支持双指自由调整，直录或导入视频随时换肤。</p>
@@ -1118,18 +1028,18 @@
       </div>
     </section>
 
-    <!-- 7. WIDE FINAL CTA BANNER -->
-    <section class="final-wrap fade-up" id="beta">
-      <div class="final-banner">
+    <div class="section-divider"></div>
+
+    <!-- 7. OPEN FULL-BLEED BETA INVITATION -->
+    <section class="final-sec fade-up" id="beta">
+      <div class="final-inner">
         <div>
-          <div class="wing-kicker mono">EARLY ACCESS</div>
+          <span class="note-kicker mono" style="color:var(--icon-violet); margin-bottom:12px;">EARLY ACCESS</span>
           <h2>加入「声带CT」首轮内测</h2>
           <p>微信扫描右侧二维码进入内测交流群，获取最新 iOS TestFlight 安装链接，一起交流唱歌心得与新功能想法。</p>
-          <div style="display:flex; flex-wrap:wrap; gap:12px;">
-            <a class="btn-platinum lg" id="qrDownloadBtn" href="./wechat_group_qr.png" download="声带CT内测群二维码.png">
-              保存群二维码图片
-            </a>
-          </div>
+          <a class="btn-primary" id="qrDownloadBtn" href="./wechat_group_qr.png" download="声带CT内测群二维码.png">
+            保存群二维码图片
+          </a>
         </div>
 
         <div class="final-qr">
@@ -1145,14 +1055,14 @@
   <!-- Instant Frosted QR Modal -->
   <div class="modal" id="qrModal" aria-hidden="true">
     <div class="modal-box">
-      <div style="font-size:18px; font-weight:650; margin-bottom:5px;" class="js-qr-title">声带 CT 🎙️ 内测群</div>
+      <div style="font-size:18px; font-weight:640; margin-bottom:5px;" class="js-qr-title">声带 CT 🎙️ 内测群</div>
       <div style="font-size:13px; color:var(--fg-muted); margin-bottom:20px;">微信扫码，或保存图片至相册扫码获取 TestFlight</div>
       <div class="final-qr-card" style="margin:0 auto 20px;">
         <img class="js-qr-img" src="./wechat_group_qr.png" alt="声带CT 内测微信群二维码" />
       </div>
       <div style="display:flex; gap:10px; justify-content:center;">
-        <a class="btn-platinum" id="modalQrSave" href="./wechat_group_qr.png" download="声带CT内测群二维码.png">保存二维码</a>
-        <button class="deck-tab" type="button" id="closeModal" style="border:1px solid var(--line-hi); color:#fff;">关闭</button>
+        <a class="btn-primary" id="modalQrSave" href="./wechat_group_qr.png" download="声带CT内测群二维码.png" style="height:38px; padding:0 18px; font-size:13px;">保存二维码</a>
+        <button class="btn-nav" type="button" id="closeModal" style="height:38px;">关闭</button>
       </div>
     </div>
   </div>
@@ -1170,13 +1080,18 @@
   </footer>
 
   <script>
-    // ICP number hook (populated by scripts/pack_aliyun_web.sh once vocalct.cn ICP is approved)
     const SITE_ICP_NUMBER = "";
     if (SITE_ICP_NUMBER) {
       const el = document.getElementById("icpLink");
       el.textContent = "· " + SITE_ICP_NUMBER;
       el.style.display = "inline";
     }
+
+    // Header subtle backdrop only on scroll
+    const siteHeader = document.getElementById("siteHeader");
+    window.addEventListener("scroll", () => {
+      siteHeader.classList.toggle("scrolled", window.scrollY > 28);
+    }, { passive: true });
 
     // GPU-only scroll reveal
     const obs = new IntersectionObserver((entries) => {
@@ -1192,34 +1107,26 @@
     document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
-    // 1. LIVING APP-ICON WEBGL SDF SHADER:
-    // Exact 4 Concentric Counter-Rotating Precision Vernier Rings + 6 Nested Gabor Harmonic Wave Ribbons
-    // in AppIcon's authentic Glacier-Cyan (#70C4FF) -> Periwinkle-Violet (#A89AFC) -> Champagne-Gold (#FCDCA6)!
+    // 1. LIVING APP-ICON WEBGL SDF SHADER (120fps)
     (function initLivingAppIconShader() {
       const canvas = document.getElementById("iconShaderCanvas");
       const gl = canvas.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" });
       if (!gl) return;
 
-      const vsSrc = `
-        attribute vec2 p;
-        void main() { gl_Position = vec4(p, 0.0, 1.0); }
-      `;
-
+      const vsSrc = `attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
       const fsSrc = `
         precision highp float;
         uniform vec2 u_res;
         uniform float u_time;
         uniform vec2 u_mouse;
-
         #define PI 3.14159265359
 
-        // Exact AppIcon Horizontal Tri-Spectrum Palette: Glacier Cyan -> Iris Violet -> Rose-Champagne Gold
         vec3 iconSpectrum(float u) {
           float t = clamp(u * 0.5 + 0.5, 0.0, 1.0);
-          vec3 cyan   = vec3(0.38, 0.76, 1.00); // #61C2FF
-          vec3 violet = vec3(0.68, 0.61, 1.00); // #AD9CFF
-          vec3 peach  = vec3(0.97, 0.78, 0.72); // soft rose bridge
-          vec3 gold   = vec3(1.00, 0.85, 0.60); // #FFD999
+          vec3 cyan   = vec3(0.38, 0.76, 1.00);
+          vec3 violet = vec3(0.68, 0.61, 1.00);
+          vec3 peach  = vec3(0.97, 0.78, 0.72);
+          vec3 gold   = vec3(1.00, 0.85, 0.60);
           if (t < 0.42) return mix(cyan, violet, smoothstep(0.0, 0.42, t));
           if (t < 0.68) return mix(violet, peach, smoothstep(0.42, 0.68, t));
           return mix(peach, gold, smoothstep(0.68, 1.0, t));
@@ -1232,50 +1139,37 @@
         }
 
         void main() {
-          // Center the living AppIcon instrument cleanly below the CTA buttons (y = 0.275 from bottom)
           vec2 centerPx = vec2(u_res.x * 0.5, u_res.y * 0.275);
           float scale = min(u_res.x * 0.50, u_res.y * 0.53);
           vec2 p = (gl_FragCoord.xy - centerPx) / scale;
 
-          // Subtle interactive perspective shift from spring-damped cursor
           vec2 mShift = (u_mouse - 0.5) * vec2(0.08, 0.05);
           vec2 q = p - mShift * 0.45;
-
           float r = length(q);
           float ang = atan(q.y, q.x);
 
-          // Deep cool midnight-slate background sampled from AppIcon (#070A0F -> #101722 inner lens lift)
-          vec3 col = mix(vec3(0.048, 0.068, 0.098), vec3(0.026, 0.036, 0.055), smoothstep(0.0, 1.35, r));
-
-          // Ambient tri-color volumetric aura behind the dial
+          vec3 col = mix(vec3(0.044, 0.062, 0.090), vec3(0.0235, 0.031, 0.047), smoothstep(0.0, 1.35, r));
           vec3 specCol = iconSpectrum(q.x / 0.68);
-          float waveAura = exp(-abs(q.y) * 4.5) * smoothstep(0.95, 0.05, abs(q.x));
+          float waveAura = exp(-abs(q.y) * 4.6) * smoothstep(0.95, 0.05, abs(q.x));
           col += specCol * waveAura * 0.12;
 
-          // --- A. CONCENTRIC PRECISION OPTICAL DIAL RINGS (From AppIcon-1024.png) ---
           vec3 ringTint = mix(vec3(0.76, 0.82, 0.90), vec3(0.95, 0.84, 0.66), smoothstep(-0.6, 0.6, q.x));
           float px = 1.5 / scale;
 
-          // Ring 1: Outer fine continuous bezel (R = 0.84) + 4 cardinal "+" crosshairs
-          float r1 = abs(r - 0.84);
-          col += ringTint * smoothstep(px * 1.4, 0.0, r1) * 0.42;
+          col += ringTint * smoothstep(px * 1.4, 0.0, abs(r - 0.84)) * 0.40;
 
-          // Cardinal "+" crosshairs at 0, 90, 180, 270 deg
           float cardAng = min(abs(sin(ang)), abs(cos(ang)));
           float crossMask = smoothstep(px * 1.6, 0.0, cardAng * r) * smoothstep(0.036, 0.008, abs(r - 0.84));
-          col += vec3(0.98, 0.90, 0.74) * crossMask * 0.75;
+          col += vec3(0.98, 0.90, 0.74) * crossMask * 0.72;
 
-          // Ring 2: Counter-rotating segmented vernier arcs (R = 0.785)
           float a2 = ang - u_time * 0.07;
           float seg2 = smoothstep(-0.15, 0.05, sin(a2 * 4.0 + 0.8));
-          col += ringTint * smoothstep(px * 1.5, 0.0, abs(r - 0.785)) * seg2 * 0.34;
+          col += ringTint * smoothstep(px * 1.5, 0.0, abs(r - 0.785)) * seg2 * 0.32;
 
-          // Ring 3: 120-Tick Precision Azimuth Degree Dial (R = 0.69..0.74) slowly rotating
           float a3 = ang + u_time * 0.045;
           float tickIdx = a3 * (120.0 / (2.0 * PI));
           float tickFrac = abs(fract(tickIdx + 0.5) - 0.5);
           float tickDist = tickFrac * (2.0 * PI / 120.0) * r;
-          // Major ticks every 15 ticks (45 deg), medium every 5 ticks
           float isMajor = step(0.96, cos(a3 * 8.0));
           float isMed   = step(0.85, cos(a3 * 24.0));
           float innerT  = mix(0.712, 0.688, max(isMajor, isMed * 0.6));
@@ -1284,43 +1178,27 @@
           vec3 tickCol = mix(ringTint * 0.45, mix(specCol, vec3(1.0, 0.9, 0.72), 0.5), isMajor);
           col += tickCol * tickLine * (0.45 + 0.55 * isMajor);
 
-          // Ring 4: Inner warm-champagne broken cradle ring (R = 0.635)
           float a4 = ang - u_time * 0.09;
           float seg4 = smoothstep(-0.25, 0.1, cos(a4 * 2.0 - 0.5));
-          col += mix(vec3(0.98, 0.85, 0.62), specCol, 0.35) * smoothstep(px * 1.4, 0.0, abs(r - 0.635)) * seg4 * 0.48;
+          col += mix(vec3(0.98, 0.85, 0.62), specCol, 0.35) * smoothstep(px * 1.4, 0.0, abs(r - 0.635)) * seg4 * 0.46;
 
-          // --- B. 6 NESTED GABOR HARMONIC STANDING-WAVE RIBBONS (Exact AppIcon Wave Signature!) ---
-          // Inside R < 0.62, 6 nested harmonic envelopes sharing exact zero-crossing nodes!
           float xNorm = q.x / 0.56;
           float env = exp(-3.45 * xNorm * xNorm) * smoothstep(1.06, 0.82, abs(xNorm));
-
-          // Cursor proximity adds gentle musical resonance plucking
           float mouseResonance = 1.0 + 0.22 * exp(-pow((q.x - (u_mouse.x - 0.5) * 1.1) * 2.6, 2.0));
-
-          // Fundamental standing-wave carrier with subtle breathing & harmonic overtone inflection
           float phase = u_time * 1.85 - (u_mouse.x - 0.5) * 1.8;
-          float carrier = sin(xNorm * 8.35 - sin(phase * 0.55) * 0.45) * (0.72 + 0.28 * cos(u_time * 1.35 + xNorm * 1.8));
-          carrier += 0.14 * sin(xNorm * 16.7 + u_time * 2.1);
-
           float baseAmp = 0.29 * env * mouseResonance;
 
           for (int k = 0; k < 6; k++) {
             float fk = float(k);
-            // Nested amplitude ratios (1.0 down to 0.22) sharing exact zero-crossing nodes — just like AppIcon!
             float ratio = 1.0 - fk * 0.155;
-            // Slight phase dispersion across inner ribbons creates 3D translucent silk depth
             float disp = sin(xNorm * 8.35 - sin(phase * 0.55) * 0.45 + fk * 0.085)
                        * (0.72 + 0.28 * cos(u_time * 1.35 + xNorm * 1.8 - fk * 0.12));
             float yWave = baseAmp * ratio * disp;
-
-            // Analytical vertical distance corrected by slope derivative for uniform razor-thin line thickness!
             float slope = baseAmp * ratio * 8.35 * cos(xNorm * 8.35) / 0.56;
             float d = abs(q.y - yWave) / sqrt(1.0 + slope * slope);
 
             float isOuter = (k == 0) ? 1.0 : 0.0;
             float weight = mix(0.42 - fk * 0.055, 1.0, isOuter);
-
-            // Incandescent white-hot core spine + tri-color optical bloom
             float core = smoothstep(px * mix(1.25, 2.1, isOuter), 0.0, d);
             float halo = exp(-d * scale * mix(0.055, 0.032, isOuter));
             float wideBloom = exp(-d * scale * 0.0095);
@@ -1330,13 +1208,9 @@
             col += specCol * wideBloom * (isOuter * 0.16 + 0.03) * env;
           }
 
-          // Subtle horizontal zero-axis optical baseline fading at ends
           float axisLine = smoothstep(px * 1.1, 0.0, abs(q.y)) * exp(-3.2 * xNorm * xNorm) * 0.18;
           col += specCol * axisLine;
-
-          // Fine anti-banding optical dither
           col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.014;
-
           gl_FragColor = vec4(col, 1.0);
         }
       `;
@@ -1392,7 +1266,7 @@
       requestAnimationFrame(frame);
     })();
 
-    // 2. WIDE STUDIO DECK SWITCHER + TRI-COLOR HARMONIC WAVE MINI CANVAS
+    // 2. OPEN STUDIO STAGE SWITCHER + TRI-COLOR WAVE
     (function initStudioDeck() {
       const tabs = document.querySelectorAll("[data-deck]");
       const imgs = [document.getElementById("deckImg0"), document.getElementById("deckImg1"), document.getElementById("deckImg2")];
@@ -1407,7 +1281,7 @@
           const idx = Number(btn.dataset.deck);
           tabs.forEach((b) => b.classList.toggle("active", b === btn));
           imgs.forEach((im, i) => im.classList.toggle("active", i === idx));
-          document.querySelectorAll(".wing-card").forEach((w) => w.classList.remove("lit"));
+          document.querySelectorAll(".editorial-note").forEach((w) => w.classList.remove("lit"));
           if (wings[idx]) wings[idx].classList.add("lit");
         });
       });
@@ -1434,13 +1308,13 @@
 
         for (let k = 0; k < 3; k++) {
           ctx.strokeStyle = g;
-          ctx.globalAlpha = 0.9 - k * 0.28;
-          ctx.lineWidth = k === 0 ? 2 : 1;
+          ctx.globalAlpha = 0.88 - k * 0.28;
+          ctx.lineWidth = k === 0 ? 1.8 : 0.9;
           ctx.beginPath();
           for (let x = 0; x <= w; x += 3) {
             const prog = x / w;
             const stepY = prog < 0.34 ? h * 0.70 : (prog < 0.64 ? h * 0.48 : h * 0.28);
-            const vib = prog > 0.64 ? Math.sin(x * 0.24 - ph * 3.4 + k * 0.4) * (5.5 - k * 1.4) : Math.sin(x * 0.12 - ph) * 1.2;
+            const vib = prog > 0.64 ? Math.sin(x * 0.24 - ph * 3.4 + k * 0.4) * (5 - k * 1.3) : Math.sin(x * 0.12 - ph) * 1.1;
             const y = stepY + vib;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
@@ -1454,7 +1328,7 @@
       requestAnimationFrame(drawWave);
     })();
 
-    // 3. IRIDESCENT CURSOR SPOTLIGHT ON ARCHITECTURAL MATRIX
+    // 3. IRIDESCENT CURSOR SPOTLIGHT ON MATRIX
     (function initMatrixSpotlight() {
       const grid = document.getElementById("spotlightGrid");
       const cells = grid.querySelectorAll(".k-cell");
@@ -1495,9 +1369,7 @@
       const canvas = document.getElementById("oscCanvas");
       const ctx = canvas.getContext("2d");
 
-      let tx = 0.68, ty = 0.28;
-      let cx = 0.68, cy = 0.28;
-      let vx = 0, vy = 0;
+      let tx = 0.68, ty = 0.28, cx = 0.68, cy = 0.28, vx = 0, vy = 0;
       let dragging = false, phase = 0;
 
       function setTarget(clientX, clientY) {
@@ -1515,7 +1387,7 @@
       pad.addEventListener("pointerup", () => { dragging = false; });
 
       const BAR_COLORS = [
-        "#70c4ff", "#7ec0ff", "#8fb6fe", "#9fa8fd", "#ae9DFC",
+        "#70c4ff", "#7ec0ff", "#8fb6fe", "#9fa8fd", "#ae9dfc",
         "#c5a7ec", "#dcb8d5", "#efdca6", "#f8d89c", "#fcdca6"
       ];
 
@@ -1565,7 +1437,6 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        // Left: AppIcon-inspired Concentric Dial around Live Glottis
         const gx = w * 0.20, gy = h * 0.52, gr = Math.min(w * 0.16, h * 0.41);
         ctx.strokeStyle = "rgba(168, 154, 252, 0.20)";
         ctx.lineWidth = 1.2;
@@ -1595,7 +1466,6 @@
         ctx.beginPath(); ctx.ellipse(gx, gy, slit, len, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
 
-        // Right: H1..H10 Tri-Spectrum Harmonic Bars (Cyan -> Violet -> Gold)
         const bx0 = w * 0.44, bw = (w * 0.52) / 10;
         for (let i = 0; i < 10; i++) {
           const slope = Math.pow(0.84 + closure * 0.14, i);
@@ -1605,13 +1475,13 @@
           const bh = v * (h * 0.72);
           const x = bx0 + i * bw, y = h * 0.86 - bh;
 
-          ctx.fillStyle = "rgba(255,255,255,0.045)";
-          ctx.beginPath(); ctx.roundRect(x + 3, h * 0.14, bw - 7, h * 0.72, 5); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.038)";
+          ctx.beginPath(); ctx.roundRect(x + 3, h * 0.14, bw - 7, h * 0.72, 4); ctx.fill();
 
           ctx.fillStyle = strain ? "#f4685c" : BAR_COLORS[i];
-          ctx.beginPath(); ctx.roundRect(x + 3, y, bw - 7, bh, 5); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(x + 3, y, bw - 7, bh, 4); ctx.fill();
 
-          ctx.fillStyle = "rgba(214,224,242,0.36)";
+          ctx.fillStyle = "rgba(214,224,242,0.34)";
           ctx.font = "10px ui-monospace, SF Mono, monospace";
           ctx.fillText("H" + (i + 1), x + 4, h * 0.96);
         }
@@ -1622,7 +1492,7 @@
       requestAnimationFrame(tick);
     })();
 
-    // 5. SMOOTH VELOCITY-DAMPED 10-THEME GALLERY
+    // 5. BORDERLESS 10-THEME GALLERY
     (function initSkinGallery() {
       const SKINS = [
         { idx: 2, name: "黑金CT", sub: "曜石鎏金" },
@@ -1638,7 +1508,7 @@
       ];
       const rail = document.getElementById("skinRail");
       rail.innerHTML = [...SKINS, ...SKINS].map((s) => `
-        <div class="skin-frame">
+        <div class="skin-item">
           <img src="./skin-${s.idx}.jpg" alt="${s.name}" loading="lazy" />
           <div class="skin-meta"><span>${s.name}</span><span>${s.sub}</span></div>
         </div>
@@ -1659,7 +1529,7 @@
       requestAnimationFrame(animateRail);
     })();
 
-    // 6. Sync Dynamic WeChat Beta Group QR from ./community.json
+    // 6. Dynamic WeChat Beta Group QR Sync
     (async function syncCommunity() {
       try {
         const res = await fetch("./community.json?t=" + Math.floor(Date.now() / 60000));
