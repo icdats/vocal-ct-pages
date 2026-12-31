@@ -2,76 +2,1776 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>声带CT · Vocal CT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>声带CT · Vocal CT — 唱歌音高与发声状态实时相机</title>
+  <meta name="description" content="对着 iPhone 清唱，实时看见音高音准、二维混声比例、声带闭合趋势与口型仰角。支持 1080P 竖屏直录、相册视频导入与时间点发声报告卡，100% 本机运算不上传。" />
+  <meta name="theme-color" content="#0a0d13" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./app-icon.png" />
   <style>
-    :root { color-scheme: dark; }
+    :root {
+      color-scheme: dark;
+      --bg-obsidian: #090c12;
+      --bg-elevated: #10151f;
+      --glass-fill: rgba(20, 25, 36, 0.64);
+      --glass-fill-hover: rgba(26, 33, 47, 0.78);
+      --rim-light: rgba(255, 255, 255, 0.14);
+      --rim-gold: rgba(248, 218, 158, 0.28);
+      --text-primary: #f3f5fa;
+      --text-secondary: rgba(235, 240, 248, 0.70);
+      --text-muted: rgba(214, 223, 238, 0.46);
+      --cyan: #76c7f6;
+      --violet: #a89af8;
+      --pearl: #f8da9e;
+      --emerald: #8ce2b8;
+      --coral: #f46856;
+      /* Dynamic skin variables for interactive showcase */
+      --skin-card-bg: rgba(22, 26, 36, 0.62);
+      --skin-well-bg: rgba(12, 16, 25, 0.78);
+      --skin-rim-a: rgba(255, 255, 255, 0.50);
+      --skin-rim-b: rgba(248, 218, 158, 0.30);
+      --skin-pearl: #f8da9e;
+      --skin-ice: #a6d4f8;
+      --skin-emerald: #90e0ba;
+      --skin-coral: #f26656;
+      --skin-glow: rgba(120, 166, 224, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 48px 20px 72px;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      background: #12161f;
-      color: #eef1f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(920px 540px at 72% 10%, rgba(118, 199, 246, 0.09), transparent 65%),
+        radial-gradient(760px 500px at 26% 6%, rgba(248, 218, 158, 0.08), transparent 62%),
+        radial-gradient(820px 620px at 50% 56%, rgba(168, 154, 248, 0.05), transparent 68%);
+      color: var(--text-primary);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Frosted Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      background: rgba(9, 12, 18, 0.76);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .brand-en {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .nav-links a:hover { color: #ffffff; }
+    .nav-cta {
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #11141c;
+      background: linear-gradient(135deg, #fbe5b6, #e9c37c);
+      box-shadow: 0 2px 14px rgba(248, 218, 158, 0.22);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(248, 218, 158, 0.34);
+    }
+
+    /* Hero Stage */
+    .hero {
+      padding: 58px 0 64px;
+      position: relative;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 13px 5px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(248, 218, 158, 0.24);
+      font-size: 12.5px;
+      color: var(--pearl);
+      margin-bottom: 20px;
+    }
+    .eyebrow-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(248, 218, 158, 0.14);
+    }
+    .eyebrow-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pearl);
+      box-shadow: 0 0 8px var(--pearl);
+    }
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 54px);
+      line-height: 1.13;
+      letter-spacing: -0.025em;
+      margin: 0 0 18px;
+      font-weight: 720;
+    }
+    .hero-grad {
+      background: linear-gradient(96deg, #76c7f6 0%, #c6bdfb 46%, #f8da9e 94%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-lead {
+      font-size: 17px;
+      color: var(--text-secondary);
+      margin: 0 0 28px;
+      max-width: 520px;
       line-height: 1.68;
     }
-    main { max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 30px; margin: 0 0 6px; color: #ffffff; }
-    .sub { font-size: 16px; color: rgba(238,241,247,0.72); margin-bottom: 28px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 20px 0 30px; }
-    .card {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px;
-      padding: 16px 18px;
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
     }
-    .card h3 { margin: 0 0 6px; font-size: 15.5px; color: #f8da9e; }
-    .card p { margin: 0; font-size: 13.8px; color: rgba(238,241,247,0.82); }
-    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-    .btn {
-      display: inline-block;
-      padding: 9px 16px;
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 22px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.09);
-      border: 1px solid rgba(255,255,255,0.18);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 13.5px;
+      font-size: 15px;
+      font-weight: 650;
+      color: #10131b;
+      background: linear-gradient(135deg, #fdf0d2 0%, #ecc782 100%);
+      box-shadow: 0 8px 28px rgba(248, 218, 158, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
     }
-    .footer { margin-top: 40px; font-size: 12.5px; color: rgba(238,241,247,0.46); }
+    .btn-primary:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 34px rgba(248, 218, 158, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 550;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Instrument Spec Strip */
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 540px;
+    }
+    .spec-item strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 680;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .spec-item span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Right Column: Brand Icon CT Reticle + Interactive iPhone */
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ct-reticle-bg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 470px;
+      height: 470px;
+      transform: translate(-50%, -53%);
+      pointer-events: none;
+      opacity: 0.72;
+      z-index: 0;
+    }
+    .reticle-spin {
+      transform-origin: 240px 240px;
+      animation: slowSpin 64s linear infinite;
+    }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Titanium iPhone Frame */
+    .iphone-frame {
+      position: relative;
+      z-index: 2;
+      width: 318px;
+      border-radius: 46px;
+      padding: 11px;
+      background: linear-gradient(155deg, #3b4252 0%, #1a1e28 45%, #2e3442 100%);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .iphone-screen {
+      position: relative;
+      border-radius: 36px;
+      overflow: hidden;
+      background:
+        radial-gradient(220px 260px at 50% 38%, rgba(74, 92, 126, 0.30), transparent 72%),
+        linear-gradient(180deg, #121722 0%, #0d111a 56%, #090c13 100%);
+      padding: 14px 12px 14px;
+      min-height: 576px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dynamic-island {
+      width: 86px;
+      height: 22px;
+      border-radius: 999px;
+      background: #040508;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 9px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    .island-cam {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #3b6998, #0c1322);
+    }
+    .island-led {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+
+    /* Subtle Singer Silhouette & Acoustic Ribbon inside Phone Camera View */
+    .cam-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .cam-silhouette {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 220px;
+      height: 260px;
+      transform: translate(-50%, -44%);
+      opacity: 0.22;
+    }
+    #heroWaveCanvas {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 45%;
+      width: 100%;
+      height: 110px;
+      transform: translateY(-50%);
+      opacity: 0.86;
+    }
+
+    .cam-topbar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: rgba(240, 244, 252, 0.78);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .cam-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 10px;
+    }
+
+    /* Authentic Vocal CT Dual Top HUD Widgets */
+    .hud-pair {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .hud-widget {
+      background: var(--skin-card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 15px;
+      padding: 8px 9px;
+      border: 1px solid var(--skin-rim-a);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 0 18px var(--skin-glow);
+      transition: all 0.28s ease;
+    }
+    .hud-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      margin-bottom: 6px;
+    }
+    .hud-head-title { color: rgba(245, 247, 252, 0.90); font-weight: 600; }
+    .hud-head-tag { color: var(--skin-pearl); font-weight: 650; }
+    .hud-well {
+      background: var(--skin-well-bg);
+      border-radius: 10px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .hud-caption {
+      font-size: 8.8px;
+      text-align: center;
+      color: var(--skin-emerald);
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hud-meter {
+      margin-top: 4px;
+    }
+    .hud-meter-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5px;
+      color: rgba(235, 240, 248, 0.68);
+      margin-bottom: 2px;
+    }
+    .hud-bar {
+      height: 3.5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .hud-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--skin-ice), var(--skin-pearl));
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    /* Glottis Pulse Animation */
+    .glottis-reed {
+      transform-origin: 50px 34px;
+      animation: glottisPulse 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes glottisPulse {
+      from { transform: scaleX(0.82); }
+      to { transform: scaleX(1.18); }
+    }
+
+    /* Center Vision Posture Pill */
+    .vision-pill {
+      position: relative;
+      z-index: 3;
+      align-self: center;
+      margin: auto 0 12px;
+      padding: 6px 13px;
+      border-radius: 13px;
+      background: var(--skin-well-bg);
+      border: 1px solid var(--skin-rim-b);
+      backdrop-filter: blur(14px);
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      transition: all 0.28s ease;
+    }
+    .vision-pill-top {
+      font-size: 9.5px;
+      color: var(--skin-pearl);
+      font-weight: 600;
+      margin-bottom: 1px;
+    }
+    .vision-pill-main {
+      font-size: 10.5px;
+      color: #f4f6fb;
+      font-weight: 550;
+    }
+
+    /* Bottom Pitch Trajectory HUD & Shutter */
+    .pitch-hud {
+      position: relative;
+      z-index: 3;
+      background: var(--skin-card-bg);
+      border: 1px solid var(--skin-rim-a);
+      border-radius: 16px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(16px);
+      transition: all 0.28s ease;
+    }
+    .pitch-note {
+      font-size: 25px;
+      font-weight: 760;
+      line-height: 1.05;
+      color: var(--skin-pearl);
+      letter-spacing: -0.02em;
+    }
+    .pitch-hz {
+      font-size: 9.5px;
+      color: rgba(235, 240, 248, 0.68);
+    }
+    .pitch-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 650;
+      color: var(--skin-emerald);
+    }
+
+    .cam-dock {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 2px 6px 0;
+      font-size: 10.5px;
+      color: rgba(238, 242, 250, 0.74);
+    }
+    .shutter-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.88);
+      display: grid;
+      place-items: center;
+    }
+    .shutter-core {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+    }
+
+    /* Interactive Vocal State Switcher below Phone */
+    .state-switcher {
+      position: relative;
+      z-index: 3;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+    .state-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(20, 25, 36, 0.75);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .state-btn:hover { color: #fff; border-color: rgba(255,255,255,0.26); }
+    .state-btn.active {
+      color: #10131b;
+      background: var(--pearl);
+      border-color: var(--pearl);
+      font-weight: 650;
+    }
+    .state-btn[data-state="strain"].active {
+      color: #fff;
+      background: #e05344;
+      border-color: #f46856;
+    }
+    .state-hint {
+      margin-top: 9px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 360px;
+      min-height: 38px;
+    }
+
+    /* Section Headers */
+    section { padding: 72px 0; }
+    .section-head {
+      max-width: 660px;
+      margin-bottom: 38px;
+    }
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--pearl);
+      margin-bottom: 8px;
+    }
+    .section-head h2 {
+      font-size: clamp(26px, 3.4vw, 36px);
+      line-height: 1.22;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Bento Feature Grid (Moises Clarity x Raycast Glass) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+    .bento-card {
+      grid-column: span 4;
+      background: var(--glass-fill);
+      border: 1px solid var(--rim-light);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 16px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(248, 218, 158, 0.32);
+    }
+    .bento-wide { grid-column: span 6; }
+    .bento-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .bento-card h3 {
+      font-size: 19px;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+    .bento-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin: 0 0 18px;
+      line-height: 1.65;
+    }
+
+    /* Mini Visual Specimens inside Bento Cards */
+    .mini-box {
+      background: rgba(8, 11, 17, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    /* 2D Orthogonal Register Matrix */
+    .matrix-2d {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .m-cell {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .m-cell small {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .m-cell.highlight {
+      background: rgba(248, 218, 158, 0.12);
+      border-color: rgba(248, 218, 158, 0.42);
+      color: var(--pearl);
+    }
+    .matrix-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 7px;
+    }
+
+    /* Timestamped Prescription Preview */
+    .rx-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border-left: 2.5px solid var(--coral);
+      font-size: 12px;
+    }
+    .rx-row + .rx-row { margin-top: 8px; border-left-color: var(--pearl); }
+    .rx-time {
+      font-weight: 650;
+      color: #f5f7fc;
+    }
+    .rx-tip {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+    }
+
+    /* 10-Skin Interactive Showcase */
+    .skin-section {
+      background: linear-gradient(180deg, rgba(16, 21, 31, 0.55), rgba(9, 12, 18, 0.2));
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .skin-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 24px;
+    }
+    .skin-pill {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(20, 25, 36, 0.68);
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .skin-pill:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .skin-pill.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--skin-pearl);
+      box-shadow: 0 0 18px var(--skin-glow);
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .skin-stage {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .skin-preview-box {
+      border-radius: 24px;
+      padding: 26px;
+      background:
+        radial-gradient(380px 220px at 30% 25%, var(--skin-glow), transparent 70%),
+        rgba(12, 16, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .skin-demo-card {
+      background: var(--skin-card-bg);
+      border: 1.2px solid var(--skin-rim-a);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 24px var(--skin-glow);
+      transition: all 0.28s ease;
+    }
+    .skin-info-card {
+      background: var(--glass-fill);
+      border: 1px solid var(--rim-light);
+      border-radius: 24px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .skin-scene-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--skin-pearl);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--skin-rim-b);
+      align-self: flex-start;
+      margin-bottom: 12px;
+    }
+
+    /* Science & Privacy Split */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .trust-card {
+      background: var(--glass-fill);
+      border: 1px solid var(--rim-light);
+      border-radius: 22px;
+      padding: 28px;
+    }
+    .trust-card h3 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+    .tier-block {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 12px;
+    }
+    .tier-title {
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tier-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .check-list li {
+      font-size: 14px;
+      color: var(--text-secondary);
+      padding-left: 22px;
+      position: relative;
+    }
+    .check-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* Community & Beta Download Card */
+    .join-card {
+      background:
+        radial-gradient(520px 320px at 85% 50%, rgba(248, 218, 158, 0.12), transparent 70%),
+        radial-gradient(480px 300px at 12% 20%, rgba(118, 199, 246, 0.10), transparent 70%),
+        rgba(18, 23, 34, 0.82);
+      border: 1px solid rgba(248, 218, 158, 0.28);
+      border-radius: 28px;
+      padding: 38px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .join-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+    .join-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+    .step-num {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: rgba(248, 218, 158, 0.16);
+      border: 1px solid rgba(248, 218, 158, 0.4);
+      color: var(--pearl);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .qr-card {
+      background: rgba(10, 13, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .qr-img-wrap {
+      width: 208px;
+      height: 208px;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      margin-bottom: 12px;
+    }
+    .qr-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .qr-title {
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+    .qr-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .qr-save-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #10131b;
+      background: var(--pearl);
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0 56px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-links a:hover { color: var(--text-primary); }
+    .icp-slot { margin-left: 8px; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 38px; }
+      .hero-lead { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .spec-strip { margin: 0 auto; }
+      .bento-card, .bento-wide { grid-column: span 6; }
+      .skin-stage, .trust-grid, .join-card { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 34px 0 44px; }
+      .spec-strip { grid-template-columns: repeat(2, 1fr); gap: 14px; text-align: left; }
+      .bento-card, .bento-wide { grid-column: span 12; padding: 20px; }
+      .skin-preview-box { grid-template-columns: 1fr; padding: 18px; }
+      .join-card { padding: 24px 20px; }
+      .ct-reticle-bg { width: 340px; height: 340px; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>声带CT · Vocal CT</h1>
-    <div class="sub">唱歌音高与发声状态实时相机（iOS 17+）</div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>实时音高与发声反馈</h3>
-        <p>清唱时实时显示音高曲线、泛音分布、元音位置、混声区间与口型姿态。</p>
-      </div>
-      <div class="card">
-        <h3>竖屏录制与视频导入</h3>
-        <p>支持直接录制 1080P 带组件唱歌视频，也可导入相册已有视频生成分析画面。</p>
-      </div>
-      <div class="card">
-        <h3>钢琴跟练与音域测试</h3>
-        <p>内置施坦威钢琴音阶跟练、30 秒音域测试与发声前后对比。</p>
-      </div>
-      <div class="card">
-        <h3>本机运算，保护隐私</h3>
-        <p>声音与面部口型全程在手机本地计算，无需登录，不上传录音与人脸数据。</p>
-      </div>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <img class="brand-icon" src="./app-icon.png" alt="声带CT App Icon" />
+        <span class="brand-title">声带CT <span class="brand-en">VOCAL CT</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">核心功能</a>
+        <a href="#skins">10 款皮肤</a>
+        <a href="#science">科学边界与隐私</a>
+        <a href="./support.html">使用指南</a>
+        <a href="./privacy.html">隐私政策</a>
+      </nav>
+      <a class="nav-cta" href="#join">加入内测</a>
     </div>
+  </header>
 
-    <div class="links">
-      <a class="btn" href="./support.html">使用说明与技术支持</a>
-      <a class="btn" href="./privacy.html">隐私政策与免责声明</a>
-    </div>
+  <!-- Hero Section -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>iOS 17+ 原生声乐实时相机 · 端侧 C++20 声学引擎</span>
+          </div>
+          <h1>
+            唱高音卡在哪，<br />
+            <span class="hero-grad">一眼拍出来。</span>
+          </h1>
+          <p class="hero-lead">
+            对着 iPhone 清唱，实时看见音高音准、二维混声比例、声带闭合趋势与口型仰角。支持直接录制 1080P 带仪表竖屏视频，也能生成精确到秒的发声问题处方卡。
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#join">
+              <span>扫码进内测群 · 抢先体验</span>
+              <span>→</span>
+            </a>
+            <a class="btn-secondary" href="#features">
+              <span>看懂 6 大核心能力</span>
+            </a>
+          </div>
+          <div class="spec-strip">
+            <div class="spec-item">
+              <strong class="mono">&lt; 35 ms</strong>
+              <span>耳返级实时响应</span>
+            </div>
+            <div class="spec-item">
+              <strong class="mono">8 大组件</strong>
+              <span>自由拖拽缩放编排</span>
+            </div>
+            <div class="spec-item">
+              <strong class="mono">10 款皮肤</strong>
+              <span>一键切换出片质感</span>
+            </div>
+            <div class="spec-item">
+              <strong class="mono">100% 本机</strong>
+              <span>零录音与人脸上传</span>
+            </div>
+          </div>
+        </div>
 
-    <div class="footer">
-      © 2026 声带CT (Vocal CT) · 联系邮箱：857046566@qq.com
-    </div>
+        <!-- Right Interactive iPhone + AppIcon Signature CT Reticle -->
+        <div class="stage-wrap">
+          <svg class="ct-reticle-bg" viewBox="0 0 480 480" fill="none" aria-hidden="true">
+            <g class="reticle-spin">
+              <circle cx="240" cy="240" r="226" stroke="rgba(214,223,238,0.16)" stroke-width="1" />
+              <circle cx="240" cy="240" r="206" stroke="rgba(214,223,238,0.10)" stroke-width="1" stroke-dasharray="3 9" />
+              <circle cx="240" cy="240" r="186" stroke="rgba(248,218,158,0.22)" stroke-width="1.2" stroke-dasharray="64 28 18 28" />
+              <!-- Crosshairs from Vocal CT AppIcon -->
+              <path d="M240 8V24M240 456V472M8 240H24M456 240H472" stroke="#F8DA9E" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M240 44V56M240 424V436M44 240H56M424 240H436" stroke="#76C7F6" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <div class="iphone-frame">
+            <div class="iphone-screen">
+              <div class="cam-backdrop">
+                <!-- Subtle singer head/shoulders silhouette -->
+                <svg class="cam-silhouette" viewBox="0 0 200 240" fill="none">
+                  <circle cx="100" cy="76" r="38" fill="url(#silGrad)" />
+                  <path d="M30 225C34 166 62 138 100 138C138 138 166 166 170 225" fill="url(#silGrad)" />
+                  <defs>
+                    <linearGradient id="silGrad" x1="100" y1="30" x2="100" y2="230" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#9fb4d6" />
+                      <stop offset="1" stop-color="#141b29" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <canvas id="heroWaveCanvas" width="300" height="110"></canvas>
+              </div>
+
+              <div>
+                <div class="dynamic-island">
+                  <span class="island-cam"></span>
+                  <span class="island-led"></span>
+                </div>
+                <div class="cam-topbar">
+                  <span class="mono">48kHz · 实时 CT</span>
+                  <span class="cam-chip" id="phoneSkinLabel">实拍极简</span>
+                  <span class="cam-chip mono">C 大调</span>
+                </div>
+
+                <!-- Dual Top HUD Widgets -->
+                <div class="hud-pair">
+                  <!-- Left: Vocal Folds Endoscope -->
+                  <div class="hud-widget">
+                    <div class="hud-head">
+                      <span class="hud-head-title">声带闭合</span>
+                      <span class="hud-head-tag" id="hudGlottisTag">边缘聚芯</span>
+                    </div>
+                    <div class="hud-well">
+                      <svg width="96" height="58" viewBox="0 0 100 60" fill="none">
+                        <circle cx="50" cy="30" r="25" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+                        <!-- False vocal folds outer -->
+                        <path id="svgFalseFoldL" d="M36 12C29 22 29 38 36 48" stroke="#8CE2B8" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+                        <path id="svgFalseFoldR" d="M64 12C71 22 71 38 64 48" stroke="#8CE2B8" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+                        <!-- Vibrating true vocal folds -->
+                        <g class="glottis-reed">
+                          <path id="svgTrueFold" d="M50 10C45.2 21 45.2 39 50 50C54.8 39 54.8 21 50 10Z" fill="rgba(248,218,158,0.88)" stroke="#ffffff" stroke-width="1"/>
+                          <line x1="50" y1="13" x2="50" y2="47" stroke="#10151f" stroke-width="1.5"/>
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="hud-caption" id="hudGlottisCap">真声带匀称紧闭 · 假声带外展</div>
+                    <div class="hud-meter">
+                      <div class="hud-meter-row"><span>声门闭合</span><span id="hudClosureVal">78%</span></div>
+                      <div class="hud-bar"><div class="hud-bar-fill" id="hudClosureBar" style="width:78%"></div></div>
+                    </div>
+                  </div>
+
+                  <!-- Right: Laryngeal Cutaway -->
+                  <div class="hud-widget">
+                    <div class="hud-head">
+                      <span class="hud-head-title" id="hudRegTitle">喉部 · 强混</span>
+                      <span class="hud-head-tag mono" id="hudFormantTag">2.9kHz 芯</span>
+                    </div>
+                    <div class="hud-well">
+                      <svg width="96" height="58" viewBox="0 0 100 60" fill="none">
+                        <!-- Stylized Thyroid & Cricoid Tilt -->
+                        <path d="M26 22L54 14L66 30L42 36Z" stroke="rgba(248,218,158,0.85)" stroke-width="1.5" fill="rgba(248,218,158,0.12)"/>
+                        <path d="M30 42H66L62 50H34Z" stroke="rgba(118,199,246,0.8)" stroke-width="1.4" fill="rgba(118,199,246,0.12)"/>
+                        <line x1="36" y1="28" x2="60" y2="28" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="2 2"/>
+                      </svg>
+                    </div>
+                    <div class="hud-caption" id="hudLarynxCap">甲环协同上托 · 实芯强混支撑</div>
+                    <div class="hud-meter">
+                      <div class="hud-meter-row"><span>TA 胸声</span><span>CT 头声</span></div>
+                      <div class="hud-bar"><div class="hud-bar-fill" id="hudTaCtBar" style="width:62%"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Lower Vision Pill + Pitch Trajectory + Camera Dock -->
+              <div>
+                <div class="vision-pill">
+                  <div class="vision-pill-top">● 视觉 CT</div>
+                  <div class="vision-pill-main" id="hudVisionText">张口 36% · 下颌放松 · 头颈中立</div>
+                </div>
+
+                <div class="pitch-hud">
+                  <div>
+                    <div class="pitch-note mono" id="hudNote">A#4</div>
+                    <div class="pitch-hz mono" id="hudHz">466 Hz · +3¢</div>
+                    <span class="pitch-badge" id="hudBadge">● 强混金属芯</span>
+                  </div>
+                  <svg viewBox="0 0 170 48" width="100%" height="46" fill="none">
+                    <line x1="0" y1="14" x2="170" y2="14" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+                    <line x1="0" y1="28" x2="170" y2="28" stroke="rgba(255,255,255,0.13)"/>
+                    <line x1="0" y1="42" x2="170" y2="42" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+                    <path id="svgPitchLine" d="M4 39 C30 37, 48 22, 76 20 C102 18, 118 22, 132 19 C142 16, 150 22, 162 18" stroke="url(#pitchGrad)" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle id="svgPitchDot" cx="162" cy="18" r="4.5" fill="#F8DA9E"/>
+                    <defs>
+                      <linearGradient id="pitchGrad" x1="0" y1="38" x2="165" y2="18" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#76C7F6"/>
+                        <stop offset="0.55" stop-color="#A89AF8"/>
+                        <stop offset="1" stop-color="#F8DA9E"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+
+                <div class="cam-dock">
+                  <span>作品</span>
+                  <span>编排</span>
+                  <div class="shutter-ring"><div class="shutter-core"></div></div>
+                  <span>练声</span>
+                  <span>导入</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Vocal State Switcher -->
+          <div class="state-switcher" role="tablist" aria-label="发声状态切换演示">
+            <button class="state-btn active" data-state="belt" type="button">A#4 强混有芯</button>
+            <button class="state-btn" data-state="mix" type="button">G4 平衡换声</button>
+            <button class="state-btn" data-state="strain" type="button">C5 挤卡预警</button>
+          </div>
+          <div class="state-hint" id="stateHintText">
+            喉位适度上移但假声带外展松弛、2.9kHz 歌手共振峰聚焦——属于安全高音 Belting，不误报红灯。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features Bento Grid -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Core Capabilities</div>
+          <h2>把看不见的嗓音发力，拆成一眼能懂的画面</h2>
+          <p>不管是自己练高音找换声点、声乐老师上课示范，还是录一条带硬核声学仪表的唱歌短视频，打开相机就能直接用。</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: 2D Orthogonal Mix -->
+          <article class="bento-card bento-wide">
+            <div>
+              <div class="bento-tag">● 二维正交声区模型</div>
+              <h3>拒绝“真声到假声一条直线”的粗糙划分</h3>
+              <p>很多工具把声音简单非黑即白标成真声或假声。声带CT 按 <strong>TA:CT 肌力比 × 声门闭合强度</strong> 两个独立维度实时定位六大声区，明确区分「实≠真声、虚≠假声」，看清你的高音是高效边缘聚芯，还是硬夹白嗓。</p>
+            </div>
+            <div class="mini-box">
+              <div class="matrix-2d">
+                <div class="m-cell">胸声<small>TA 主导 · 实闭</small></div>
+                <div class="m-cell">平衡混<small>甲环均衡 · 适中</small></div>
+                <div class="m-cell highlight">强混芯<small>高频聚芯 · 假声带松</small></div>
+                <div class="m-cell">胸混<small>中低过渡 · 柔闭</small></div>
+                <div class="m-cell">弱混<small>边缘轻贴 · 低气压</small></div>
+                <div class="m-cell">头混<small>CT 拉长 · 清透</small></div>
+              </div>
+              <div class="matrix-axis">
+                <span>↑ 纵向：声门闭合与高频谐波密度</span>
+                <span>横向：TA 胸声肌 ↔ CT 环甲肌 →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Timestamped Prescription Report Card -->
+          <article class="bento-card bento-wide">
+            <div>
+              <div class="bento-tag">● 时间点级故障处方卡</div>
+              <h3>唱完立刻定位「哪一秒出了什么问题、该怎么练」</h3>
+              <p>录制结束自动生成 1080×1620 高清诊断报告卡，把整首歌里的扁嘴白嗓、换声断层、仰头借力精确标到秒和具体音高，并给出大白话纠偏练法。</p>
+            </div>
+            <div class="mini-box">
+              <div class="rx-row">
+                <span class="rx-time mono">02.5s · A#4 扁嘴横咧 / 偏白嗓</span>
+                <span class="rx-tip">建议：进入换声区微收嘴角成竖椭圆口型，打开后槽牙空间稳住咽腔共鸣。</span>
+              </div>
+              <div class="rx-row">
+                <span class="rx-time mono">06.8s · C5 假声带挤压伴仰头 (+17°)</span>
+                <span class="rx-tip">建议：下巴微收平视前方，先用气泡音轻滑带出边缘闭合，卸掉脖颈外侧代偿力。</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Anti-noise Pitch & Vibrato -->
+          <article class="bento-card">
+            <div>
+              <div class="bento-tag">● 抗噪基频与颤音</div>
+              <h3>高音不断点，环境噪不乱跳</h3>
+              <p>针对现场欢呼声防假高音、高音长音防瞬跌八度、三次泛音防锁偏做了专项声学加固；实时测量音分偏差与 4.5–7 Hz 健康颤音波形。</p>
+            </div>
+            <div class="mini-box mono" style="font-size:12px; color:var(--pearl); display:flex; justify-content:space-between;">
+              <span>颤音速率 5.6 Hz</span>
+              <span style="color:var(--emerald);">● 周期均匀稳定</span>
+            </div>
+          </article>
+
+          <!-- Card 4: TrueDepth Vision Posture -->
+          <article class="bento-card">
+            <div>
+              <div class="bento-tag">● 原深感口型与头姿</div>
+              <h3>拿麦半遮嘴，照样稳追姿态</h3>
+              <p>实时监测张口幅度、笑肌提拉、下颌松紧与头颈俯仰角。即使手持麦克风遮住嘴唇，也会自动解耦防误判，继续追踪上半脸与仰头角度。</p>
+            </div>
+            <div class="mini-box mono" style="font-size:12px; color:var(--cyan); display:flex; justify-content:space-between;">
+              <span>仰角 +2° 平视</span>
+              <span style="color:var(--text-secondary);">笑肌提拉 · 下颌松</span>
+            </div>
+          </article>
+
+          <!-- Card 5: Filming + Album Video Import -->
+          <article class="bento-card">
+            <div>
+              <div class="bento-tag">● 直录 &amp; 相册视频导入</div>
+              <h3>以前录的清唱也能叠上仪表</h3>
+              <p>既能边唱边录 1080P 竖屏视频一键存相册发抖音、小红书；也能把相册里现成的练唱或演出片段导进来，离线补全整套声带CT 可视化图层。</p>
+            </div>
+            <div class="mini-box mono" style="font-size:12px; color:var(--text-secondary); display:flex; justify-content:space-between;">
+              <span>1080P · 60fps 合成</span>
+              <span style="color:var(--pearl);">支持自定义组件布局</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Secondary Row: Steinway Practice & Range Test Banner -->
+        <div class="bento-card" style="margin-top:18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; align-items:center;">
+          <div>
+            <div class="bento-tag" style="color:var(--pearl);">● 测、练、比闭环</div>
+            <h3 style="margin-bottom:6px;">施坦威钢琴跟练 · 30 秒测音域 · 练前练后同屏对比</h3>
+            <p style="margin:0;">内置「换声圆唇窄化」「声门边缘轻闭」等钢琴音阶跟练（自动选配对应观察组件且不打乱你的日常拍摄布局），支持任意两条作品并排对比音准、闭合度与高音上限变化。</p>
+          </div>
+          <div class="mini-box" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center;">
+            <div>
+              <div class="mono" style="font-size:17px; font-weight:700; color:var(--cyan);">E2 – C#5</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">30 秒音域测定</div>
+            </div>
+            <div>
+              <div class="mono" style="font-size:17px; font-weight:700; color:var(--pearl);">钢琴带练</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">多声部换声课表</div>
+            </div>
+            <div>
+              <div class="mono" style="font-size:17px; font-weight:700; color:var(--emerald);">A / B 对比</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">前后进步一眼可见</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Skins Interactive Showcase -->
+    <section id="skins" class="skin-section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">10 Signature Skins</div>
+          <h2>同一套声学数据，10 款不同出片气质</h2>
+          <p>底层声学引擎与视觉皮肤彻底解耦。点选下方任意皮肤，上方真机与下方样卡实时同步切换材质与配色。</p>
+        </div>
+
+        <div class="skin-pills" id="skinPillBar" role="tablist" aria-label="10款皮肤切换"></div>
+
+        <div class="skin-stage">
+          <div class="skin-preview-box">
+            <div class="skin-demo-card">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:10px;">
+                <span style="font-weight:650;">声带闭合 · 实时层析</span>
+                <span style="color:var(--skin-pearl); font-weight:650;">边缘聚芯</span>
+              </div>
+              <div style="background:var(--skin-well-bg); border-radius:12px; padding:14px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div class="mono" style="font-size:26px; font-weight:760; color:var(--skin-pearl); line-height:1.05;">A4</div>
+                  <div class="mono" style="font-size:11.5px; color:rgba(240,244,252,0.7);">440.0 Hz · 强混</div>
+                </div>
+                <div style="text-align:right; font-size:11.5px; color:var(--skin-emerald);">
+                  <div>真声带匀称紧闭</div>
+                  <div style="color:var(--skin-ice); opacity:0.85;">假声带外展通透</div>
+                </div>
+              </div>
+              <div class="hud-meter-row" style="font-size:11px;"><span>2.5–3.5kHz 歌手共振峰</span><span class="mono" style="color:var(--skin-pearl);">聚焦良好</span></div>
+              <div class="hud-bar" style="height:5px;"><div class="hud-bar-fill" style="width:82%"></div></div>
+            </div>
+
+            <div class="skin-demo-card">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:10px;">
+                <span style="font-weight:650;">视觉口型与头颈姿态</span>
+                <span class="mono" style="color:var(--skin-ice);">TrueDepth</span>
+              </div>
+              <div style="background:var(--skin-well-bg); border-radius:12px; padding:14px; margin-bottom:10px; font-size:13px;">
+                <div style="color:var(--skin-pearl); font-weight:600; margin-bottom:4px;">● 张口 35% · 竖椭圆聚拢</div>
+                <div style="color:rgba(240,244,252,0.78); font-size:12px;">笑肌自然提拉 · 下颌无前伸紧绷</div>
+              </div>
+              <div class="hud-meter-row" style="font-size:11px;"><span>头颈俯仰角</span><span class="mono" style="color:var(--skin-emerald);">+1° 中立稳定</span></div>
+              <div class="hud-bar" style="height:5px;"><div class="hud-bar-fill" style="width:54%"></div></div>
+            </div>
+          </div>
+
+          <div class="skin-info-card">
+            <div>
+              <span class="skin-scene-badge" id="skinSceneBadge">大字短视频</span>
+              <h3 style="font-size:24px; margin:0 0 8px;" id="skinTitle">实拍极简</h3>
+              <p style="font-size:14.5px; color:var(--text-secondary); margin:0 0 18px;" id="skinDesc">
+                专为抖音、小红书竖屏自拍出镜调校：1.4 倍醒目大字号，烟熏石板半透底搭配暖香槟金与冰蓝双色，不抢人脸又一眼看清高音实力。
+              </p>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.08); padding-top:14px;">
+              提示：录制前或导入视频后均可随时切换皮肤，组件位置与大小支持双指自由编排。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scientific Rigor & On-Device Privacy -->
+    <section id="science">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Transparency &amp; Privacy</div>
+          <h2>对声学边界诚实，对个人隐私克制</h2>
+          <p>经得起声乐老师推敲，也让你在家里放心打开前置摄像头练歌。</p>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-card">
+            <h3>清晰标注「物理实测」与「声学反推」</h3>
+            <p style="font-size:14px; color:var(--text-secondary); margin:0 0 10px;">
+              声带CT 是音乐发声训练工具（非医疗喉镜器械）。我们在界面与报告中严格区分直接物理测量与机理估算：
+            </p>
+            <div class="tier-block">
+              <div class="tier-title" style="color:var(--emerald);">● 物理实测指标（直接测量）</div>
+              <p class="tier-desc">基频 F0 / 音准音分、4.5–7 Hz 颤音速率、谐噪比 HNR、2.5–3.5 kHz 歌手共振峰能量、面部张口度、唇形圆展与头颈仰角。</p>
+            </div>
+            <div class="tier-block">
+              <div class="tier-title" style="color:var(--pearl);">● 声学机理趋势参考（多特征联合反推）</div>
+              <p class="tier-desc">相对喉位升降（高音区自动扣除圆唇干扰）、TA/CT 肌力协同趋势、声带闭合度与假声带挤压状态，用于直观辅助发声体感建立。</p>
+            </div>
+          </div>
+
+          <div class="trust-card">
+            <h3>无需注册登录 · 音视频 100% 本机算完即焚</h3>
+            <p style="font-size:14px; color:var(--text-secondary); margin:0;">
+              所有实时音频信号处理与 ARKit 原深感面部参数提取，均在你的 iPhone 本地芯片内存中独立完成：
+            </p>
+            <ul class="check-list">
+              <li><strong>不上传任何录音与画面</strong>：练唱走音、素颜练声都只留在你自己的手机里，没有任何云端音视频服务器。</li>
+              <li><strong>不存人脸生物特征</strong>：摄像头仅实时读取张口比例与头部角度数值，当前帧算完立即释放内存。</li>
+              <li><strong>无账号、无广告追踪</strong>：打开即用，不收集手机号与广告标识符（IDFA），作品仅在你点击保存时写入本机相册。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Join Beta & Live Dynamic WeChat Group QR -->
+    <section id="join" style="padding-top:32px;">
+      <div class="container">
+        <div class="join-card">
+          <div>
+            <div class="section-kicker">Early Access Community</div>
+            <h2 style="font-size:clamp(24px, 3.2vw, 34px); margin:0 0 10px;">加入「声带CT」首轮内测交流群</h2>
+            <p style="font-size:15px; color:var(--text-secondary); margin:0;">
+              和第一批爱唱歌的朋友、声乐老师一起体验 iOS TestFlight 内测版，聊高音换声技巧、提新皮肤或新功能点子。
+            </p>
+            <div class="join-steps">
+              <div class="join-step">
+                <span class="step-num">1</span>
+                <span><strong>电脑浏览</strong>：直接用手机微信扫右侧二维码进群；<strong>手机浏览</strong>：长按二维码图片保存，打开微信「扫一扫 → 相册」即可进群。</span>
+              </div>
+              <div class="join-step">
+                <span class="step-num">2</span>
+                <span>进群即可获取最新 <strong>iOS TestFlight 内测安装链接</strong>（支持 iPhone iOS 17.0 及以上系统）。</span>
+              </div>
+              <div class="join-step">
+                <span class="step-num">3</span>
+                <span>若群满 200 人或二维码到期，也可在抖音搜 <strong>「声带CT」</strong> 进主页粉丝群，或发邮件至 <span class="mono">857046566@qq.com</span>。</span>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a class="btn-secondary" href="./support.html">查看快速上手指南</a>
+              <a class="btn-secondary" href="./privacy.html">阅读隐私政策与免责声明</a>
+            </div>
+          </div>
+
+          <!-- Dynamic QR Box synced with community.json -->
+          <div class="qr-card">
+            <div class="qr-img-wrap">
+              <img id="communityQrImg" src="./wechat_group_qr.png" alt="声带CT 内测微信群二维码" />
+            </div>
+            <div class="qr-title" id="communityTitle">声带 CT 🎙️ 内测群</div>
+            <div class="qr-sub" id="communityNotice">微信扫一扫或长按保存相册扫码进群</div>
+            <a class="qr-save-btn" id="qrDownloadBtn" href="./wechat_group_qr.png" download="声带CT内测群二维码.png">
+              保存群二维码图片
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Footer (with ICP Filing Ready Slot for vocalct.cn) -->
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="./favicon.png" alt="" width="22" height="22" style="border-radius:5px;" />
+        <span>© 2026 声带CT (Vocal CT) · 联系与反馈：<span class="mono">857046566@qq.com</span></span>
+        <!-- 阿里云备案通过后填入备案号即可自动展示 -->
+        <a id="icpLink" class="icp-slot" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="display:none;"></a>
+      </div>
+      <div class="footer-links">
+        <a href="./support.html">使用说明与技术支持</a>
+        <a href="./privacy.html">隐私政策与非医疗声明</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 0. Optional ICP number config (fill once vocalct.cn MIIT ICP filing is approved)
+    const SITE_ICP_NUMBER = ""; // e.g. "晋ICP备2027xxxxxx号-1"
+    if (SITE_ICP_NUMBER) {
+      const icpEl = document.getElementById("icpLink");
+      icpEl.textContent = "· " + SITE_ICP_NUMBER;
+      icpEl.style.display = "inline";
+    }
+
+    // 1. Live Tri-Spectrum Harmonic Ribbon Waveform (Echoing AppIcon-1024.png)
+    (function initRibbonWave() {
+      const canvas = document.getElementById("heroWaveCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let t = 0;
+      let ampScale = 1.0;
+      window.__setHeroWaveAmp = (v) => { ampScale = v; };
+
+      function draw() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const grad = ctx.createLinearGradient(16, 0, w - 16, 0);
+        grad.addColorStop(0.0, "rgba(118, 199, 246, 0.0)");
+        grad.addColorStop(0.18, "rgba(118, 199, 246, 0.85)");
+        grad.addColorStop(0.52, "rgba(168, 154, 248, 0.90)");
+        grad.addColorStop(0.84, "rgba(248, 218, 158, 0.88)");
+        grad.addColorStop(1.0, "rgba(248, 218, 158, 0.0)");
+
+        for (let layer = 0; layer < 4; layer++) {
+          ctx.beginPath();
+          const layerRatio = 1 - layer * 0.21;
+          ctx.strokeStyle = grad;
+          ctx.globalAlpha = 0.88 - layer * 0.19;
+          ctx.lineWidth = layer === 0 ? 2.1 : 1.1;
+
+          for (let x = 0; x <= w; x += 3) {
+            const u = (x / w) * 2 - 1;
+            const env = Math.exp(-3.4 * u * u);
+            const y = h * 0.5 +
+              env * ampScale * layerRatio * (
+                Math.sin(x * 0.068 - t * 2.4 + layer * 0.22) * 26 +
+                Math.sin(x * 0.135 - t * 1.6) * 11
+              );
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        t += 0.032;
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    // 2. Hero Vocal State Interactive Demo (Belt vs Mix vs Strain)
+    const VOCAL_STATES = {
+      belt: {
+        glottisTag: "边缘聚芯",
+        glottisCap: "真声带匀称紧闭 · 假声带外展",
+        closureVal: "78%",
+        closureW: "78%",
+        regTitle: "喉部 · 强混",
+        formantTag: "2.9kHz 芯",
+        larynxCap: "甲环协同上托 · 实芯强混支撑",
+        tactW: "62%",
+        visionText: "张口 36% · 下颌放松 · 头颈中立",
+        note: "A#4",
+        hz: "466 Hz · +3¢",
+        badge: "● 强混金属芯",
+        badgeColor: "var(--skin-emerald)",
+        pitchPath: "M4 39 C30 37, 48 22, 76 20 C102 18, 118 22, 132 19 C142 16, 150 22, 162 18",
+        dotY: "18",
+        amp: 1.05,
+        hint: "喉位适度上移但假声带外展松弛、2.9kHz 歌手共振峰聚焦——属于安全高音 Belting，不误报红灯。"
+      },
+      mix: {
+        glottisTag: "轻巧贴合",
+        glottisCap: "声门甜区闭合 · 气流匀称",
+        closureVal: "56%",
+        closureW: "56%",
+        regTitle: "喉部 · 平衡混",
+        formantTag: "5.6Hz 颤音",
+        larynxCap: "环甲肌顺滑介入 · 换声无断层",
+        tactW: "48%",
+        visionText: "张口 28% · 圆唇微收 · 平视稳定",
+        note: "G4",
+        hz: "392 Hz · +1¢",
+        badge: "● 换声顺滑过渡",
+        badgeColor: "var(--skin-ice)",
+        pitchPath: "M4 34 C32 32, 60 27, 90 25 C115 22, 128 28, 142 23 C152 19, 158 27, 162 24",
+        dotY: "24",
+        amp: 0.78,
+        hint: "换声区嘴角自然微收、TA 与 CT 肌力平衡交接，音色统一不劈叉。"
+      },
+      strain: {
+        glottisTag: "室带挤压",
+        glottisCap: "假声带内收夹紧 · HNR 跌落",
+        closureVal: "93% 过紧",
+        closureW: "93%",
+        regTitle: "喉部 · 挤卡预警",
+        formantTag: "HNR 骤降",
+        larynxCap: "高喉位伴室带代偿 · 建议卸力",
+        tactW: "86%",
+        visionText: "仰头 +18° · 嘴角横咧 · 下颌紧绷",
+        note: "C5",
+        hz: "523 Hz · -19¢",
+        badge: "▲ 挤卡仰头代偿",
+        badgeColor: "#ff7666",
+        pitchPath: "M4 36 C34 30, 64 15, 92 14 C114 13, 128 19, 144 12 C152 9, 157 17, 162 15",
+        dotY: "15",
+        amp: 1.28,
+        hint: "同时检测到高喉位 + 假声带挤压 + 仰头 18° 横咧嘴借力，提示收回下巴改用边缘轻闭。"
+      }
+    };
+
+    document.querySelectorAll(".state-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".state-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const s = VOCAL_STATES[btn.dataset.state];
+        if (!s) return;
+        document.getElementById("hudGlottisTag").textContent = s.glottisTag;
+        document.getElementById("hudGlottisCap").textContent = s.glottisCap;
+        document.getElementById("hudClosureVal").textContent = s.closureVal;
+        document.getElementById("hudClosureBar").style.width = s.closureW;
+        document.getElementById("hudRegTitle").textContent = s.regTitle;
+        document.getElementById("hudFormantTag").textContent = s.formantTag;
+        document.getElementById("hudLarynxCap").textContent = s.larynxCap;
+        document.getElementById("hudTaCtBar").style.width = s.tactW;
+        document.getElementById("hudVisionText").textContent = s.visionText;
+        document.getElementById("hudNote").textContent = s.note;
+        document.getElementById("hudHz").textContent = s.hz;
+        const badgeEl = document.getElementById("hudBadge");
+        badgeEl.textContent = s.badge;
+        badgeEl.style.color = s.badgeColor;
+        document.getElementById("svgPitchLine").setAttribute("d", s.pitchPath);
+        document.getElementById("svgPitchDot").setAttribute("cy", s.dotY);
+        document.getElementById("stateHintText").textContent = s.hint;
+        if (window.__setHeroWaveAmp) window.__setHeroWaveAmp(s.amp);
+      });
+    });
+
+    // 3. 10 Authentic Skins from ThemeTokens.swift
+    const SKINS = [
+      {
+        id: "creator_hud", name: "实拍极简", sub: "大字短视频",
+        desc: "专为抖音、小红书竖屏自拍出镜调校：1.4 倍醒目大字号，烟熏石板半透底搭配暖香槟金与冰蓝双色，不抢人脸又一眼看清高音实力。",
+        card: "rgba(22, 26, 36, 0.58)", well: "rgba(12, 16, 25, 0.76)",
+        rimA: "rgba(255, 255, 255, 0.48)", rimB: "rgba(248, 218, 158, 0.30)",
+        pearl: "#f8da9e", ice: "#a6d4f8", emerald: "#90e0ba", glow: "rgba(120, 166, 224, 0.18)"
+      },
+      {
+        id: "liquid_glass", name: "冰透磨砂", sub: "冷银水晶",
+        desc: "VisionOS 光学冷银高光边框配深海蓝烟熏衬底，即使站在明亮白墙或顶光下自拍，文字与曲线依然清透锐利。",
+        card: "rgba(22, 38, 62, 0.64)", well: "rgba(12, 22, 38, 0.80)",
+        rimA: "rgba(255, 255, 255, 0.82)", rimB: "rgba(144, 236, 255, 0.52)",
+        pearl: "#9ef2ff", ice: "#e2f0ff", emerald: "#88f2d4", glow: "rgba(138, 232, 255, 0.24)"
+      },
+      {
+        id: "obsidian_gold_ct", name: "黑金CT", sub: "曜石鎏金",
+        desc: "声带CT 招牌精密仪器配色：深邃黑曜石底衬配 24K 鎏金刻度线，声学层析质感最强，适合硬核唱功拆解与高音挑战。",
+        card: "rgba(9, 11, 16, 0.84)", well: "rgba(4, 6, 10, 0.90)",
+        rimA: "rgba(255, 214, 120, 0.78)", rimB: "rgba(188, 138, 54, 0.42)",
+        pearl: "#ffce66", ice: "#deccae", emerald: "#a6e0ac", glow: "rgba(246, 190, 88, 0.20)"
+      },
+      {
+        id: "arctic_daylight", name: "水墨丹青", sub: "玄墨朱砂",
+        desc: "东方宣墨灰底配温润朱砂印红与青瓷绿点缀，克制雅致，特别契合国风、古风、民谣与抒情慢歌翻唱。",
+        card: "rgba(20, 22, 27, 0.80)", well: "rgba(10, 12, 15, 0.88)",
+        rimA: "rgba(242, 234, 218, 0.66)", rimB: "rgba(238, 108, 86, 0.46)",
+        pearl: "#fc8262", ice: "#e8e0ce", emerald: "#98e0c2", glow: "rgba(238, 108, 86, 0.18)"
+      },
+      {
+        id: "analog_studio", name: "复古录音棚", sub: "暖橘胶片",
+        desc: "灵感源自经典电子管调音台与硬件合成器：哑光暖炭灰配琥珀荧光橘，充满胶片Live与独立音乐人录音室氛围。",
+        card: "rgba(34, 28, 24, 0.78)", well: "rgba(17, 14, 12, 0.86)",
+        rimA: "rgba(244, 228, 204, 0.56)", rimB: "rgba(255, 144, 56, 0.40)",
+        pearl: "#ff9a3a", ice: "#e8dac0", emerald: "#a8de94", glow: "rgba(255, 146, 58, 0.20)"
+      },
+      {
+        id: "cyber_neon", name: "暗夜霓虹", sub: "电光青紫",
+        desc: "适合 KTV 包厢、Livehouse 暗光环境或摇滚/电音曲风：激光青与霓虹洋红高饱和撞色，暗场画面表现力极强。",
+        card: "rgba(15, 10, 34, 0.74)", well: "rgba(8, 6, 22, 0.86)",
+        rimA: "rgba(12, 244, 255, 0.82)", rimB: "rgba(244, 72, 255, 0.62)",
+        pearl: "#ff5cf4", ice: "#12f4ff", emerald: "#34fabe", glow: "rgba(186, 68, 255, 0.24)"
+      },
+      {
+        id: "teaching_high_contrast", name: "高对比", sub: "远距教学",
+        desc: "专为声乐教室支架远拍与大屏投屏教学设计：深海军蓝底配明黄与亮青高对比曲线，隔着两米也能看清音高起伏。",
+        card: "rgba(9, 22, 42, 0.84)", well: "rgba(5, 13, 26, 0.90)",
+        rimA: "rgba(255, 255, 255, 0.76)", rimB: "rgba(56, 226, 255, 0.50)",
+        pearl: "#ffe034", ice: "#34e2ff", emerald: "#4cf2a6", glow: "rgba(56, 212, 255, 0.22)"
+      },
+      {
+        id: "emerald_sonar", name: "翡翠声纳", sub: "医疗监护",
+        desc: "深林墨绿底配荧光薄荷绿波形，清爽护眼，长时间跟琴练声与做音阶耐力训练时视觉最舒适。",
+        card: "rgba(8, 24, 19, 0.78)", well: "rgba(4, 14, 11, 0.88)",
+        rimA: "rgba(96, 250, 184, 0.76)", rimB: "rgba(42, 168, 132, 0.46)",
+        pearl: "#54f8b0", ice: "#b2f6e2", emerald: "#74ffc0", glow: "rgba(64, 236, 162, 0.20)"
+      },
+      {
+        id: "rose_quartz", name: "落日玫瑰", sub: "柔粉流金",
+        desc: "晚霞梅子磨砂底配樱花粉与玫瑰香槟金，柔和温暖，适合R&B、情歌与日常温柔曲风记录。",
+        card: "rgba(42, 18, 32, 0.70)", well: "rgba(24, 10, 20, 0.82)",
+        rimA: "rgba(255, 214, 226, 0.76)", rimB: "rgba(255, 134, 176, 0.48)",
+        pearl: "#ffc2a6", ice: "#ff92c2", emerald: "#98eec6", glow: "rgba(255, 142, 186, 0.22)"
+      },
+      {
+        id: "deep_ocean", name: "深海极光", sub: "午夜蓝青",
+        desc: "午夜深蓝宝石底衬配极光青绿流光，沉静通透，适合空灵女声、假声弱混与大动态吟唱。",
+        card: "rgba(8, 19, 40, 0.76)", well: "rgba(5, 11, 26, 0.86)",
+        rimA: "rgba(88, 242, 236, 0.78)", rimB: "rgba(76, 144, 255, 0.50)",
+        pearl: "#48f6e8", ice: "#90c6ff", emerald: "#5cf8ca", glow: "rgba(64, 228, 236, 0.22)"
+      }
+    ];
+
+    function applySkin(skin) {
+      const root = document.documentElement.style;
+      root.setProperty("--skin-card-bg", skin.card);
+      root.setProperty("--skin-well-bg", skin.well);
+      root.setProperty("--skin-rim-a", skin.rimA);
+      root.setProperty("--skin-rim-b", skin.rimB);
+      root.setProperty("--skin-pearl", skin.pearl);
+      root.setProperty("--skin-ice", skin.ice);
+      root.setProperty("--skin-emerald", skin.emerald);
+      root.setProperty("--skin-glow", skin.glow);
+
+      document.getElementById("skinTitle").textContent = skin.name;
+      document.getElementById("skinSceneBadge").textContent = skin.sub;
+      document.getElementById("skinDesc").textContent = skin.desc;
+      document.getElementById("phoneSkinLabel").textContent = skin.name;
+    }
+
+    const pillBar = document.getElementById("skinPillBar");
+    SKINS.forEach((skin, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "skin-pill" + (idx === 0 ? " active" : "");
+      btn.innerHTML = `<span class="swatch-dot" style="background:${skin.pearl}; box-shadow:0 0 8px ${skin.pearl}"></span><span>${skin.name}</span>`;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".skin-pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        applySkin(skin);
+      });
+      pillBar.appendChild(btn);
+    });
+
+    // 4. Sync Live WeChat Group QR from ./community.json (Zero-Rebuild Hot Swap)
+    (async function syncCommunityQR() {
+      try {
+        const res = await fetch("./community.json?t=" + Math.floor(Date.now() / 60000));
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg.title) document.getElementById("communityTitle").textContent = cfg.title;
+        if (cfg.notice) document.getElementById("communityNotice").textContent = cfg.notice;
+        if (cfg.qr_ready && cfg.qr_image_url) {
+          const url = cfg.qr_image_url.includes("github.io") && location.hostname !== "icdats.github.io"
+            ? "./wechat_group_qr.png"
+            : cfg.qr_image_url;
+          document.getElementById("communityQrImg").src = url;
+          document.getElementById("qrDownloadBtn").href = url;
+        }
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>

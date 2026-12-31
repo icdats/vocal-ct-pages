@@ -4,60 +4,88 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>声带CT (Vocal CT) · 使用说明与技术支持</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
   <style>
     :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 36px 20px 68px;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      background: #12161f;
-      color: #eef1f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      background: #090c12;
+      background-image: radial-gradient(720px 420px at 70% 0%, rgba(118,199,246,0.08), transparent 65%);
+      color: #f3f5fa;
       line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
     }
-    main { max-width: 700px; margin: 0 auto; }
-    nav { margin-bottom: 22px; font-size: 13.5px; }
-    nav a { color: #a6d4f8; text-decoration: none; margin-right: 16px; }
-    h1 { font-size: 22px; color: #f8f9fc; margin-bottom: 6px; }
-    h2 { font-size: 15.5px; color: #f8da9e; margin: 0 0 6px; }
-    p { font-size: 14px; color: rgba(248,249,252,0.85); margin: 0; }
+    .topbar {
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: rgba(9,12,18,0.8);
+      backdrop-filter: blur(16px);
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 650; }
+    .brand img { width: 30px; height: 30px; border-radius: 7px; }
+    nav a { color: rgba(235,240,248,0.72); text-decoration: none; font-size: 13.5px; margin-left: 18px; }
+    nav a.active, nav a:hover { color: #f8da9e; }
+    main { max-width: 780px; margin: 0 auto; padding: 36px 20px 72px; }
+    h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
+    .lead { font-size: 14.5px; color: rgba(235,240,248,0.66); margin-bottom: 26px; }
     .card {
-      background: rgba(255,255,255,0.05);
+      background: rgba(20, 25, 36, 0.68);
       border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px;
-      padding: 15px 18px;
-      margin: 12px 0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin: 14px 0;
     }
-    code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
+    h2 { font-size: 16px; color: #f8da9e; margin: 0 0 6px; }
+    p { font-size: 14px; color: rgba(243,245,250,0.84); margin: 0; }
+    code { background: rgba(255,255,255,0.08); padding: 2px 7px; border-radius: 5px; font-size: 12.5px; }
   </style>
 </head>
 <body>
-  <main>
-    <nav>
-      <a href="./index.html">首页</a>
-      <a href="./support.html"><strong>使用说明与支持</strong></a>
-      <a href="./privacy.html">隐私政策</a>
-    </nav>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <img src="./app-icon.png" alt="声带CT" />
+        <span>声带CT</span>
+      </a>
+      <nav>
+        <a href="./index.html">产品首页</a>
+        <a class="active" href="./support.html">使用说明</a>
+        <a href="./privacy.html">隐私政策</a>
+      </nav>
+    </div>
+  </header>
 
-    <h1>声带CT（Vocal CT）使用说明与技术支持</h1>
+  <main>
+    <h1>使用说明与技术支持</h1>
+    <div class="lead">快速掌握收音、个人校准、组件编排与导出分享技巧。</div>
 
     <div class="card">
       <h2>1. 耳机与收音建议</h2>
-      <p>跟伴奏唱歌时，建议戴一只蓝牙耳机听伴奏。App 会自动用手机底部麦克风收录清唱人声，避免伴奏外放干扰音高识别。</p>
+      <p>跟伴奏唱歌时，建议戴一只蓝牙耳机听伴奏。App 会自动用手机底部麦克风收录清唱人声，避免伴奏外放干扰音高与泛音识别。</p>
     </div>
 
     <div class="card">
-      <h2>2. 声部选择与零点校准</h2>
-      <p>点右上角设置图标，先选「男声」或「女声」换声基准；也可以点「个人零点校准」，自然发一声“啊”，校准个人声道基线与平视角度。</p>
+      <h2>2. 声部选择与个人零点校准</h2>
+      <p>点取景页右上角设置图标，先选「男声」或「女声」换声基准；也可以点「个人零点校准」，平视屏幕自然发一声“啊”，3 秒校准个人声道基线与头颈平视角度。</p>
     </div>
 
     <div class="card">
-      <h2>3. 组件编排与录像导出</h2>
-      <p>点底部「编排」可切换预设、拖动位置或调整组件大小；点右上角设置可切换 10 款皮肤。按中间红色按钮即可录制并导出 1080P 竖屏视频。</p>
+      <h2>3. 组件编排、10 款皮肤与录像导入</h2>
+      <p>点底部「编排」可切换预设、自由拖动位置或调整组件大小；点右上角设置可一键切换 10 款皮肤。按底部红色按钮可直接录制 1080P 竖屏视频，也可点「导入」为相册已有唱歌视频生成可视化分析图层。</p>
     </div>
 
     <div class="card">
-      <h2>4. 反馈与联系</h2>
-      <p>在 App 内点「右上角设置 → 问题反馈建议」可直接提交问题，或发送邮件至 <code>857046566@qq.com</code>。</p>
+      <h2>4. 交流群与问题反馈</h2>
+      <p>在 App 内点「右上角设置 → 内测交流群」可保存最新微信群二维码，点「意见反馈」可直接提交使用建议，也可随时发邮件至 <code>857046566@qq.com</code>。</p>
     </div>
   </main>
 </body>
