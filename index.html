@@ -173,7 +173,7 @@
     .hero {
       position: relative;
       min-height: 98vh;
-      padding: 122px 28px 40px;
+      padding: 108px 28px 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -204,7 +204,7 @@
     .hero-copy {
       position: relative;
       z-index: 3;
-      max-width: 820px;
+      max-width: 1040px;
       margin: 0 auto;
     }
     .eyebrow-pill {
@@ -230,14 +230,16 @@
     }
 
     .hero h1 {
-      font-size: clamp(42px, 6vw, 72px);
-      line-height: 1.08;
-      letter-spacing: -0.038em;
+      font-size: clamp(38px, 5.2vw, 66px);
+      line-height: 1.12;
+      letter-spacing: -0.036em;
       font-weight: 720;
       margin: 0 0 18px;
       color: #ffffff;
     }
     .tri-text {
+      display: inline-block;
+      white-space: nowrap;
       background: linear-gradient(94deg, #70c4ff 0%, #b8b0ff 48%, #fcdca6 96%);
       -webkit-background-clip: text;
       background-clip: text;
@@ -264,11 +266,11 @@
       z-index: 2;
       width: 100%;
       max-width: 760px;
-      height: clamp(290px, 38vh, 390px);
+      height: clamp(320px, 43vh, 430px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
       pointer-events: none;
     }
     .dial-caption {
@@ -1230,9 +1232,9 @@
         }
 
         void main() {
-          // Center the living AppIcon instrument in the lower-center stage (y = 0.30 from bottom)
-          vec2 centerPx = vec2(u_res.x * 0.5, u_res.y * 0.31);
-          float scale = min(u_res.x * 0.54, u_res.y * 0.58);
+          // Center the living AppIcon instrument cleanly below the CTA buttons (y = 0.275 from bottom)
+          vec2 centerPx = vec2(u_res.x * 0.5, u_res.y * 0.275);
+          float scale = min(u_res.x * 0.50, u_res.y * 0.53);
           vec2 p = (gl_FragCoord.xy - centerPx) / scale;
 
           // Subtle interactive perspective shift from spring-damped cursor
@@ -1300,7 +1302,7 @@
           float carrier = sin(xNorm * 8.35 - sin(phase * 0.55) * 0.45) * (0.72 + 0.28 * cos(u_time * 1.35 + xNorm * 1.8));
           carrier += 0.14 * sin(xNorm * 16.7 + u_time * 2.1);
 
-          float baseAmp = 0.35 * env * mouseResonance;
+          float baseAmp = 0.29 * env * mouseResonance;
 
           for (int k = 0; k < 6; k++) {
             float fk = float(k);
