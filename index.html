@@ -3,1076 +3,1020 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>声带CT · Vocal CT — 实时声乐解剖与音高相机</title>
-  <meta name="description" content="运行在 iPhone 上的实时声乐层析相机。以 <35ms 端侧延迟呈现音高音准、声带闭合趋势、甲环肌群协同、泛音金属芯与口型姿态，支持 1080P 直录、视频导入与前后对比诊断卡。" />
-  <meta name="theme-color" content="#040507" />
+  <title>声带CT · Vocal CT</title>
+  <meta name="description" content="实时声乐解剖与音高相机。iOS 17+ 端侧 <35ms 实时运算。" />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./app-icon.png" />
   <style>
     :root {
       color-scheme: dark;
-      --bg: #040507;
-      --surface: #0b0d12;
-      --surface-2: #10131b;
-      --border: rgba(255, 255, 255, 0.085);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f5f7fa;
-      --text-2: rgba(235, 240, 247, 0.66);
-      --text-3: rgba(214, 222, 235, 0.42);
-      --ice: #8cc8f3;
-      --champagne: #e8cfa1;
-      --emerald: #7adba9;
+      --bg: #000000;
+      --glass: rgba(16, 19, 26, 0.58);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.20);
+      --fg: #f5f7fa;
+      --fg-2: rgba(235, 240, 248, 0.56);
+      --fg-3: rgba(210, 220, 236, 0.34);
+      --cyan: #7cc9f8;
+      --gold: #ebd09e;
+      --emerald: #76e0ad;
+      --coral: #f46658;
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; background: #000; }
     body {
       margin: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-      line-height: 1.6;
+      background: #000000;
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
       overflow-x: hidden;
+      selection-background-color: rgba(235, 208, 158, 0.25);
     }
-
     .mono {
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-variant-numeric: tabular-nums;
     }
-
     a { color: inherit; text-decoration: none; }
-    img { display: block; max-width: 100%; }
+    img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: none; }
 
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 28px;
+    /* Apple OS Blur-to-Sharp Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px) scale(0.985);
+      filter: blur(10px);
+      transition:
+        opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform, filter;
+    }
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
     }
 
-    /* Raycast-style Ultra-Clean Floating Header */
-    .header-outer {
-      position: sticky;
-      top: 14px;
-      z-index: 80;
-      padding: 0 20px;
-      margin-top: 14px;
+    /* Floating Minimal Capsule Nav */
+    .nav-wrap {
+      position: fixed;
+      top: 18px;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      padding: 0 18px;
+      pointer-events: none;
     }
-    .header-bar {
-      max-width: 1124px;
-      margin: 0 auto;
-      height: 54px;
-      padding: 0 14px 0 16px;
-      border-radius: 16px;
-      background: rgba(11, 13, 18, 0.74);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    .nav-pill {
+      pointer-events: auto;
+      height: 48px;
+      padding: 0 8px 0 12px;
+      border-radius: 999px;
+      background: rgba(12, 14, 19, 0.68);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.10);
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 26px;
     }
-    .brand {
+    .nav-brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-    }
-    .brand img {
-      width: 30px;
-      height: 30px;
-      border-radius: 7.5px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.15);
-    }
-    .brand-name {
-      font-size: 15px;
+      gap: 9px;
+      font-size: 14px;
       font-weight: 640;
       letter-spacing: -0.01em;
     }
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--text-3);
-      letter-spacing: 0.06em;
-      margin-left: 6px;
-      font-weight: 500;
+    .nav-brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6.5px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.16);
     }
-    .nav {
+    .nav-links {
       display: flex;
-      align-items: center;
-      gap: 28px;
-      font-size: 13.5px;
-      color: var(--text-2);
-    }
-    .nav a { transition: color 0.16s ease; }
-    .nav a:hover { color: #ffffff; }
-    .header-cta {
-      padding: 7px 15px;
-      border-radius: 10px;
-      background: #f5f7fa;
-      color: #050608;
+      gap: 22px;
       font-size: 13px;
-      font-weight: 620;
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      color: var(--fg-2);
     }
-    .header-cta:hover { opacity: 0.9; transform: translateY(-0.5px); }
+    .nav-links a { transition: color 0.2s ease; }
+    .nav-links a:hover { color: #fff; }
+    .nav-btn {
+      appearance: none;
+      border: 0;
+      height: 34px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: #f5f7fa;
+      color: #040507;
+      font-size: 12.5px;
+      font-weight: 640;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .nav-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.35);
+    }
 
-    /* HERO — Asymmetric Editorial + Dual Real @3x Titanium Phones */
+    /* 1. HERO — Full-Screen Interactive Acoustic Field + 3D Tilt Titanium Phone */
     .hero {
       position: relative;
-      padding: 72px 0 88px;
-    }
-    .hero::before {
-      content: "";
-      position: absolute;
-      top: -120px;
-      left: 50%;
-      width: 1100px;
-      height: 620px;
-      transform: translateX(-50%);
-      background: radial-gradient(ellipse at 62% 36%, rgba(140, 200, 243, 0.11), rgba(232, 207, 161, 0.05) 38%, transparent 70%);
-      pointer-events: none;
-    }
-    .hero-layout {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1.02fr 0.98fr;
-      gap: 56px;
-      align-items: center;
-    }
-    .icon-seal {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .icon-seal img {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.16);
-    }
-    .icon-seal-meta {
+      min-height: 100vh;
+      padding: 126px 24px 72px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      overflow: hidden;
     }
-    .icon-seal-top {
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--champagne);
-      font-weight: 600;
+    #heroFieldCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
-    .icon-seal-sub {
-      font-size: 13px;
-      color: var(--text-3);
+    .hero-copy {
+      position: relative;
+      z-index: 3;
+      max-width: 760px;
     }
-
+    .hero-icon-badge {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 22px;
+      border-radius: 15px;
+      padding: 1px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.35), rgba(235,208,158,0.18));
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8), 0 0 42px rgba(124, 201, 248, 0.16);
+      animation: floatIcon 5s ease-in-out infinite;
+    }
+    .hero-icon-badge img {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
     .hero h1 {
-      font-size: clamp(38px, 5.2vw, 60px);
-      line-height: 1.08;
-      letter-spacing: -0.035em;
-      font-weight: 720;
-      margin: 0 0 22px;
-      background: linear-gradient(180deg, #ffffff 30%, rgba(214, 224, 238, 0.74) 100%);
+      font-size: clamp(42px, 6.8vw, 76px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 740;
+      margin: 0 0 16px;
+      background: linear-gradient(180deg, #ffffff 35%, rgba(196, 208, 226, 0.62) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
-    .hero-desc {
-      font-size: 17.5px;
-      line-height: 1.66;
-      color: var(--text-2);
-      margin: 0 0 34px;
-      max-width: 500px;
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--fg-2);
+      margin: 0 auto 30px;
+      font-weight: 420;
+      letter-spacing: -0.005em;
     }
-
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
+    .hero-cta-group {
+      display: inline-flex;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 42px;
+      margin-bottom: 46px;
     }
-    .btn-white {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 13px 24px;
-      border-radius: 12px;
-      background: #f5f7fa;
-      color: #050608;
-      font-size: 15px;
+    .btn-hero {
+      appearance: none;
+      border: 0;
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #040507;
+      font-size: 14.5px;
       font-weight: 640;
-      box-shadow: 0 0 32px rgba(255, 255, 255, 0.14);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.20);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn-white:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 38px rgba(255, 255, 255, 0.24);
+    .btn-hero:hover {
+      transform: translateY(-1.5px) scale(1.02);
+      box-shadow: 0 8px 48px rgba(255, 255, 255, 0.34);
     }
-    .btn-glass {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .btn-ghost {
       padding: 13px 22px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 540;
-      transition: background 0.18s ease, border-color 0.18s ease;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 14.5px;
+      color: var(--fg);
+      backdrop-filter: blur(12px);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .btn-glass:hover {
-      background: rgba(255, 255, 255, 0.09);
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.11);
       border-color: rgba(255, 255, 255, 0.28);
     }
 
-    .metrics-bar {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-top: 1px solid var(--border);
-      padding-top: 22px;
-      gap: 16px;
-      max-width: 520px;
+    /* 3D Perspective Hero Phone with Live Specular Glare & Scan Beam */
+    .hero-device-stage {
+      position: relative;
+      z-index: 3;
+      perspective: 1300px;
+      margin-top: 4px;
     }
-    .metric-val {
-      font-size: 17px;
-      font-weight: 680;
-      color: #ffffff;
-      letter-spacing: -0.02em;
+    .hero-phone-3d {
+      position: relative;
+      width: min(334px, 82vw);
+      border-radius: 50px;
+      padding: 10px;
+      background: linear-gradient(145deg, #4b5262 0%, #171a21 42%, #313744 100%);
+      box-shadow:
+        0 45px 110px rgba(0, 0, 0, 0.92),
+        0 0 80px rgba(124, 201, 248, 0.10),
+        0 0 0 1px rgba(255, 255, 255, 0.20),
+        inset 0 1px 2px rgba(255, 255, 255, 0.42);
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
     }
-    .metric-lbl {
-      font-size: 12px;
-      color: var(--text-3);
-      margin-top: 2px;
+    .hero-phone-screen {
+      position: relative;
+      border-radius: 41px;
+      overflow: hidden;
+      background: #06080c;
+    }
+    .hero-phone-screen img {
+      width: 100%;
+      display: block;
+    }
+    /* Living Optical Scan Beam + Glass Specular Reflection */
+    .phone-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 84px;
+      background: linear-gradient(180deg, transparent 0%, rgba(124, 201, 248, 0.09) 65%, rgba(235, 208, 158, 0.22) 100%);
+      border-bottom: 1px solid rgba(235, 208, 158, 0.42);
+      pointer-events: none;
+      animation: ctScan 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      mix-blend-mode: screen;
+    }
+    @keyframes ctScan {
+      0% { top: -90px; opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .phone-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, 0.15), transparent 60%);
+      pointer-events: none;
+      mix-blend-mode: overlay;
     }
 
-    /* Dual Staggered Real iPhone Hardware Mockups */
-    .phones-stage {
+    /* Minimal Telemetry Ribbon */
+    .telemetry-strip {
+      max-width: 880px;
+      margin: 44px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 36px;
+      color: var(--fg-3);
+      font-size: 12.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .telemetry-strip span strong {
+      color: var(--fg);
+      font-weight: 620;
+      margin-right: 6px;
+    }
+
+    /* 2. APPLE KEYNOTE SCROLL-PINNED 3-LAYER DISSECTION */
+    .scroll-track {
       position: relative;
-      height: 610px;
+      height: 290vh;
+    }
+    .scroll-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      padding: 0 28px;
     }
-    .device-shell {
+    .scroll-ambient {
       position: absolute;
-      width: 282px;
-      border-radius: 46px;
-      padding: 9px;
-      background: linear-gradient(145deg, #434956 0%, #171a21 38%, #2a2f3a 100%);
-      box-shadow:
-        0 38px 90px rgba(0, 0, 0, 0.85),
-        0 0 0 1px rgba(255, 255, 255, 0.18),
-        inset 0 1px 1px rgba(255, 255, 255, 0.35);
-      transition: all 0.48s cubic-bezier(0.2, 0.85, 0.25, 1);
-      cursor: pointer;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 201, 248, 0.11) 0%, rgba(235, 208, 158, 0.05) 40%, transparent 70%);
+      pointer-events: none;
+      transition: transform 0.4s ease;
     }
-    .device-shell img {
-      width: 100%;
-      border-radius: 38px;
-      display: block;
-    }
-    .device-front {
-      z-index: 4;
-      transform: translate(-36px, 0) scale(1);
-      opacity: 1;
-    }
-    .device-back {
+    .dissect-grid {
+      position: relative;
       z-index: 2;
-      transform: translate(118px, 22px) scale(0.89);
-      opacity: 0.58;
-      filter: brightness(0.78);
+      max-width: 1080px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 340px 1fr;
+      gap: 36px;
+      align-items: center;
     }
-    .device-back:hover {
-      opacity: 0.84;
-      filter: brightness(0.92);
+    .step-col {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
     }
-    .view-toggle {
-      position: absolute;
-      bottom: -18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6;
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 999px;
-      background: rgba(14, 17, 24, 0.88);
-      border: 1px solid var(--border-strong);
-      backdrop-filter: blur(16px);
-      gap: 4px;
-    }
-    .view-toggle button {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--text-2);
-      font-size: 12px;
-      font-weight: 560;
-      padding: 6px 14px;
-      border-radius: 999px;
+    .step-item {
+      opacity: 0.22;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
       cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.18s ease;
     }
-    .view-toggle button.active {
-      background: rgba(255, 255, 255, 0.13);
-      color: #ffffff;
+    .step-item.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .step-idx {
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .step-item h3 {
+      font-size: clamp(22px, 2.5vw, 30px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin: 0 0 6px;
+    }
+    .step-item p {
+      font-size: 14.5px;
+      color: var(--fg-2);
+      margin: 0;
+      max-width: 280px;
     }
 
-    /* Brand Optical Hardware Banner (3D Macro Lens Embodiment of AppIcon) */
-    .lens-section {
-      padding: 36px 0 88px;
-    }
-    .lens-banner {
+    .sticky-phone {
       position: relative;
-      border-radius: 28px;
+      width: 312px;
+      margin: 0 auto;
+      border-radius: 46px;
+      padding: 9px;
+      background: linear-gradient(155deg, #454c5b, #14171e 48%, #2c313d);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255,255,255,0.18);
+    }
+    .sticky-screen {
+      position: relative;
+      border-radius: 38px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      background: #050608;
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      align-items: center;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      aspect-ratio: 760 / 1650;
+      background: #07090d;
     }
-    .lens-copy {
-      padding: 52px 48px;
+    .sticky-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sticky-layer.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    /* Highlight callout ring on sticky phone */
+    .focus-ring {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      border-radius: 22px;
+      border: 1.5px solid rgba(235, 208, 158, 0.65);
+      box-shadow: 0 0 30px rgba(235, 208, 158, 0.22), inset 0 0 18px rgba(235, 208, 158, 0.10);
+      pointer-events: none;
+      transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 3. INTERACTIVE LIVE 2D VOCAL BIOMECHANICS INSTRUMENT */
+    .lab-sec {
+      padding: 120px 24px;
       position: relative;
-      z-index: 2;
+    }
+    .center-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 52px;
     }
     .kicker {
       font-size: 11.5px;
-      font-weight: 640;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--champagne);
-      margin-bottom: 12px;
+      color: var(--gold);
+      margin-bottom: 10px;
     }
-    .lens-copy h2 {
-      font-size: clamp(26px, 3.2vw, 36px);
-      line-height: 1.2;
-      letter-spacing: -0.025em;
-      margin: 0 0 16px;
+    .center-head h2 {
+      font-size: clamp(30px, 4.4vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.032em;
+      margin: 0 0 12px;
     }
-    .lens-copy p {
-      font-size: 15px;
-      color: var(--text-2);
-      margin: 0 0 24px;
-      line-height: 1.7;
-    }
-    .pill-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .pill-tag {
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
-      color: rgba(240, 244, 250, 0.84);
-    }
-    .lens-media {
-      position: relative;
-      height: 100%;
-      min-height: 340px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #030405;
-    }
-    .lens-media::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, #050608 0%, transparent 28%);
-      z-index: 1;
-      pointer-events: none;
-    }
-    .lens-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Section Headings */
-    .sec {
-      padding: 84px 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    .sec-header {
-      max-width: 640px;
-      margin-bottom: 48px;
-    }
-    .sec-header h2 {
-      font-size: clamp(28px, 3.6vw, 42px);
-      line-height: 1.16;
-      letter-spacing: -0.028em;
-      margin: 0 0 14px;
-    }
-    .sec-header p {
+    .center-head p {
       font-size: 16px;
-      color: var(--text-2);
+      color: var(--fg-2);
       margin: 0;
     }
 
-    /* Raycast Hairline Bento Architecture */
-    .feature-bento {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 18px;
-    }
-    .f-card {
-      grid-column: span 4;
-      background: linear-gradient(180deg, rgba(18, 22, 31, 0.72) 0%, rgba(11, 13, 18, 0.88) 100%);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+    .instrument-deck {
+      max-width: 1020px;
+      margin: 0 auto;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(18, 22, 30, 0.72), rgba(9, 11, 16, 0.92));
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       padding: 28px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .xy-pad {
+      position: relative;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at var(--px, 72%) var(--py, 28%), rgba(235, 208, 158, 0.18), transparent 52%),
+        #05070b;
+      border: 1px solid var(--border);
+      min-height: 320px;
+      cursor: crosshair;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .xy-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 25% 25%;
+      pointer-events: none;
+    }
+    .xy-label {
+      position: absolute;
+      font-size: 11px;
+      color: var(--fg-3);
+      pointer-events: none;
+      letter-spacing: 0.04em;
+    }
+    .xy-puck {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.14), 0 0 28px var(--gold);
+      transform: translate(-50%, -50%);
+      left: 72%;
+      top: 28%;
+      pointer-events: none;
+      transition: box-shadow 0.2s ease;
+    }
+    .live-scope {
+      border-radius: 22px;
+      background: #05070b;
+      border: 1px solid var(--border);
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .f-card:hover {
-      border-color: rgba(255, 255, 255, 0.19);
-      transform: translateY(-2px);
-    }
-    .f-span-6 { grid-column: span 6; }
-    .f-span-7 { grid-column: span 7; }
-    .f-span-5 { grid-column: span 5; }
-    .f-num {
-      font-size: 11.5px;
-      color: var(--text-3);
-      margin-bottom: 12px;
-      letter-spacing: 0.08em;
-    }
-    .f-card h3 {
-      font-size: 20px;
-      margin: 0 0 10px;
-      letter-spacing: -0.015em;
-    }
-    .f-card p {
-      font-size: 14.5px;
-      color: var(--text-2);
-      margin: 0 0 20px;
-      line-height: 1.66;
-    }
-
-    /* 2D Register Matrix inside Bento */
-    .reg-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .reg-box {
-      padding: 11px 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-    .reg-box strong {
-      display: block;
-      font-size: 13.5px;
-      color: #f3f6fb;
-      margin-bottom: 2px;
-    }
-    .reg-box span {
-      font-size: 11px;
-      color: var(--text-3);
-    }
-    .reg-box.gold {
-      background: rgba(232, 207, 161, 0.08);
-      border-color: rgba(232, 207, 161, 0.34);
-    }
-    .reg-box.gold strong { color: var(--champagne); }
-
-    /* Real Report & A/B Comparison Section (Moises Split Showcase) */
-    .reports-layout {
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      gap: 44px;
-      align-items: center;
-    }
-    .report-list {
+    .scope-top {
       display: flex;
-      flex-direction: column;
-      gap: 18px;
-      margin-top: 28px;
+      justify-content: space-between;
+      align-items: baseline;
     }
-    .report-point {
-      padding: 18px 20px;
-      border-radius: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .scope-state {
+      font-size: 22px;
+      font-weight: 680;
+      letter-spacing: -0.02em;
     }
-    .report-point strong {
+    .scope-tag {
+      font-size: 12.5px;
+      color: var(--emerald);
+    }
+    #labCanvas {
+      width: 100%;
+      height: 200px;
       display: block;
-      font-size: 15.5px;
-      margin-bottom: 5px;
-      color: #ffffff;
+      margin: 10px 0;
     }
-    .report-point span {
-      font-size: 14px;
-      color: var(--text-2);
-    }
-    .cards-duo {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-    .report-frame {
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72);
-      background: #080a0f;
-    }
-    .report-frame.offset {
-      margin-top: 28px;
+    .scope-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--fg-2);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 12px;
     }
 
-    /* 10 Real SwiftUI Skins Interactive Studio Showcase */
-    .skins-layout {
+    /* 4. 3D OPTICAL SCULPTURE + BEFORE/AFTER COUNTER */
+    .cinema-split {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 80px 24px 120px;
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 1.05fr 0.95fr;
       gap: 44px;
       align-items: center;
     }
-    .skin-phone-wrap {
-      width: 310px;
-      margin: 0 auto;
-      border-radius: 38px;
-      padding: 8px;
-      background: linear-gradient(145deg, #3c424e, #15181f 45%, #282d37);
-      box-shadow: 0 30px 76px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255,255,255,0.16);
+    .lens-card {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #040507;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85);
     }
-    .skin-phone-wrap img {
+    .lens-card img {
       width: 100%;
-      border-radius: 31px;
+      display: block;
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lens-card:hover img { transform: scale(1.04); }
+    .lens-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 32px 28px 26px;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.88) 70%);
+    }
+    .lens-overlay h3 {
+      font-size: 24px;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+    .lens-overlay p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--fg-2);
+    }
+
+    .delta-card {
+      border-radius: 28px;
+      background: linear-gradient(165deg, rgba(19, 23, 32, 0.78), rgba(8, 10, 14, 0.95));
+      border: 1px solid var(--border);
+      padding: 34px;
+      display: grid;
+      grid-template-columns: 1fr 210px;
+      gap: 24px;
+      align-items: center;
+    }
+    .score-jump {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 14px 0 10px;
+    }
+    .score-old {
+      font-size: 32px;
+      color: var(--fg-3);
+      font-weight: 600;
+    }
+    .score-arrow {
+      font-size: 22px;
+      color: var(--fg-3);
+    }
+    .score-new {
+      font-size: 56px;
+      font-weight: 760;
+      letter-spacing: -0.04em;
+      color: var(--emerald);
+    }
+    .mini-report-thumb {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      transform: rotate(1.5deg);
+      transition: transform 0.35s ease;
+    }
+    .delta-card:hover .mini-report-thumb { transform: rotate(0deg) scale(1.03); }
+
+    /* 5. CONTINUOUS 60FPS CINEMA FILMSTRIP — 10 STUDIO SKINS */
+    .skins-sec {
+      padding: 96px 0 120px;
+      overflow: hidden;
+      position: relative;
+    }
+    .marquee-mask {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 22px 0 34px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 24px;
+      width: max-content;
+      will-change: transform;
+    }
+    .skin-card {
+      width: 246px;
+      flex-shrink: 0;
+      border-radius: 30px;
+      padding: 7px;
+      background: linear-gradient(155deg, #353b47, #12151c);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255,255,255,0.14);
+      transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.36s ease;
+      position: relative;
+    }
+    .skin-card:hover {
+      transform: translateY(-10px) scale(1.035);
+      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.92), 0 0 42px rgba(235, 208, 158, 0.22);
+    }
+    .skin-card img {
+      width: 100%;
+      border-radius: 24px;
       aspect-ratio: 348 / 582;
       object-fit: cover;
-      transition: opacity 0.2s ease;
     }
-    .skin-selector-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 24px 0;
+    .skin-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 10px 4px;
+      font-size: 13px;
+      font-weight: 600;
     }
-    .skin-tab {
-      appearance: none;
-      text-align: left;
-      padding: 13px 16px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-2);
-      cursor: pointer;
+    .skin-label span:last-child {
+      font-size: 11.5px;
+      color: var(--fg-3);
+      font-weight: 450;
+    }
+
+    /* 6. MINIMALIST BETA PASS & FOOTER */
+    .beta-sec {
+      padding: 40px 24px 110px;
+    }
+    .beta-box {
+      max-width: 820px;
+      margin: 0 auto;
+      border-radius: 32px;
+      padding: 48px 44px;
+      background:
+        radial-gradient(460px 280px at 85% 50%, rgba(235, 208, 158, 0.10), transparent 70%),
+        linear-gradient(180deg, rgba(18, 22, 30, 0.78), rgba(8, 10, 14, 0.96));
+      border: 1px solid var(--border-hi);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: all 0.16s ease;
-    }
-    .skin-tab:hover {
-      border-color: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-    }
-    .skin-tab.active {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.34);
-      color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-    .skin-tab-name {
-      font-size: 14.5px;
-      font-weight: 620;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .skin-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-    .skin-tab-sub {
-      font-size: 12px;
-      color: var(--text-3);
-    }
-    .skin-caption-box {
-      padding: 18px 20px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      font-size: 14.5px;
-      color: var(--text-2);
-    }
-
-    /* Science & Privacy Specification Table */
-    .spec-two {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    .spec-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 32px;
-    }
-    .spec-panel h3 {
-      font-size: 21px;
-      margin: 0 0 12px;
-      letter-spacing: -0.015em;
-    }
-    .spec-row {
-      padding: 14px 0;
-      border-top: 1px solid var(--border);
-      font-size: 14px;
-      color: var(--text-2);
-    }
-    .spec-row strong {
-      color: #ffffff;
-      display: block;
-      margin-bottom: 3px;
-      font-size: 14.5px;
-    }
-
-    /* Early Access Pass & WeChat Group Dynamic QR */
-    .pass-panel {
-      border-radius: 28px;
-      background: linear-gradient(135deg, #0e1118 0%, #080a0f 100%);
-      border: 1px solid var(--border-strong);
-      padding: 44px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
       gap: 36px;
-      align-items: center;
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85);
     }
-    .pass-list {
-      margin: 22px 0 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 14.5px;
-      color: var(--text-2);
+    .beta-box h2 {
+      font-size: clamp(28px, 3.6vw, 40px);
+      letter-spacing: -0.03em;
+      margin: 0 0 10px;
+      line-height: 1.12;
     }
-    .qr-ticket {
-      background: #050609;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    .beta-box p {
+      font-size: 15px;
+      color: var(--fg-2);
+      margin: 0 0 22px;
+      max-width: 400px;
+    }
+    .qr-glass {
+      flex-shrink: 0;
       text-align: center;
     }
-    .qr-box {
-      width: 204px;
-      height: 204px;
+    .qr-frame {
+      width: 176px;
+      height: 176px;
+      padding: 9px;
+      border-radius: 20px;
       background: #ffffff;
-      border-radius: 16px;
-      padding: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      margin-bottom: 10px;
     }
-    .qr-box img {
+    .qr-frame img {
       width: 100%;
       height: 100%;
       object-fit: contain;
     }
+    .qr-caption {
+      font-size: 12px;
+      color: var(--fg-3);
+    }
+
+    /* Instant QR Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      width: min(360px, 92vw);
+      border-radius: 28px;
+      background: #0d1017;
+      border: 1px solid var(--border-hi);
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.9);
+      transform: scale(0.94);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-backdrop.open .modal-card { transform: scale(1); }
 
     footer {
-      padding: 42px 0 60px;
+      padding: 32px 28px 48px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 13px;
-      color: var(--text-3);
+      font-size: 12.5px;
+      color: var(--fg-3);
     }
-    .foot-row {
+    .foot-inner {
+      max-width: 1080px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
-    .foot-links {
-      display: flex;
-      gap: 22px;
-    }
-    .foot-links a:hover { color: #ffffff; }
+    .foot-links { display: flex; gap: 22px; }
+    .foot-links a:hover { color: #fff; }
 
-    @media (max-width: 980px) {
-      .nav { display: none; }
-      .hero-layout, .lens-banner, .reports-layout, .skins-layout, .spec-two, .pass-panel {
-        grid-template-columns: 1fr;
-      }
-      .hero { padding: 42px 0 64px; }
-      .phones-stage { height: 560px; margin-top: 12px; }
-      .device-front { transform: translate(-24px, 0) scale(0.95); }
-      .device-back { transform: translate(86px, 18px) scale(0.84); }
-      .f-card, .f-span-6, .f-span-7, .f-span-5 { grid-column: span 6; }
-      .lens-copy { padding: 34px 28px; }
-    }
-    @media (max-width: 640px) {
-      .wrap { padding: 0 20px; }
-      .metrics-bar { grid-template-columns: repeat(2, 1fr); }
-      .phones-stage { height: 530px; }
-      .device-shell { width: 244px; border-radius: 40px; }
-      .device-front { transform: translate(-18px, 0) scale(0.96); }
-      .device-back { transform: translate(58px, 16px) scale(0.83); }
-      .f-card, .f-span-6, .f-span-7, .f-span-5 { grid-column: span 12; padding: 22px; }
-      .cards-duo, .skin-selector-grid { grid-template-columns: 1fr; }
-      .report-frame.offset { margin-top: 0; }
-      .pass-panel { padding: 28px 22px; }
+    @media (max-width: 920px) {
+      .nav-links { display: none; }
+      .scroll-track { height: auto; }
+      .scroll-sticky { position: relative; height: auto; padding: 72px 22px; }
+      .dissect-grid { grid-template-columns: 1fr; text-align: center; gap: 28px; }
+      .step-item { opacity: 1; transform: none; }
+      .step-item p { margin: 0 auto; }
+      .instrument-deck, .cinema-split { grid-template-columns: 1fr; }
+      .delta-card { grid-template-columns: 1fr; text-align: center; }
+      .score-jump { justify-content: center; }
+      .mini-report-thumb { max-width: 240px; margin: 0 auto; transform: none; }
+      .beta-box { flex-direction: column; text-align: center; padding: 34px 24px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Floating Frosted Header -->
-  <div class="header-outer">
-    <header class="header-bar">
-      <a class="brand" href="#top">
+  <!-- Floating Capsule Header -->
+  <div class="nav-wrap">
+    <header class="nav-pill">
+      <a class="nav-brand" href="#top">
         <img src="./app-icon.png" alt="声带CT" />
-        <div>
-          <span class="brand-name">声带CT</span>
-          <span class="brand-sub mono">VOCAL CT</span>
-        </div>
+        <span>声带CT</span>
       </a>
-      <nav class="nav">
-        <a href="#capabilities">核心能力</a>
-        <a href="#diagnosis">实测报告</a>
+      <nav class="nav-links">
+        <a href="#dissect">三维层析</a>
+        <a href="#playground">实时试玩</a>
         <a href="#skins">10 款皮肤</a>
-        <a href="#rigor">科学边界与隐私</a>
-        <a href="./support.html">使用说明</a>
+        <a href="./support.html">指南</a>
+        <a href="./privacy.html">隐私</a>
       </nav>
-      <a class="header-cta" href="#beta">加入内测</a>
+      <button class="nav-btn" type="button" data-open-qr>加入内测</button>
     </header>
   </div>
 
   <main id="top">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="wrap hero-layout">
+    <!-- 1. HERO: 60fps Acoustic Reticle Wave Shader + 3D Specular Titanium Phone -->
+    <section class="hero" id="heroStage">
+      <canvas id="heroFieldCanvas"></canvas>
+
+      <div class="hero-copy reveal in">
+        <div class="hero-icon-badge">
+          <img src="./app-icon.png" alt="Vocal CT Icon" />
+        </div>
+        <h1>唱高音卡在哪，<br />一眼拍出来。</h1>
+        <p class="hero-sub">iPhone 上的实时声乐解剖相机。&lt; 35ms 端侧本机运算。</p>
+        <div class="hero-cta-group">
+          <button class="btn-hero" type="button" data-open-qr>获取 TestFlight 内测</button>
+          <a class="btn-ghost" href="#playground">指尖试玩声区引擎</a>
+        </div>
+      </div>
+
+      <div class="hero-device-stage reveal in">
+        <div class="hero-phone-3d" id="heroPhone3D">
+          <div class="hero-phone-screen">
+            <img src="./screen-anatomy.jpg" alt="声带CT 实时取景画面" />
+            <div class="phone-scanline"></div>
+            <div class="phone-glare" id="phoneGlare"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry-strip mono reveal">
+        <span><strong>48 kHz</strong>C++20 因果声学</span>
+        <span><strong>TrueDepth</strong>原深感口型仰角</span>
+        <span><strong>1080P 60fps</strong>直录与视频导入</span>
+        <span><strong>0 上传</strong>100% 手机本地计算</span>
+      </div>
+    </section>
+
+    <!-- 2. SCROLL-PINNED 3-STAGE CT DISSECTION -->
+    <section class="scroll-track" id="dissect">
+      <div class="scroll-sticky">
+        <div class="scroll-ambient" id="scrollAmbient"></div>
+
+        <div class="dissect-grid">
+          <div class="step-col">
+            <div class="step-item active" data-step="0">
+              <div class="step-idx mono">01 / GLOTTIS &amp; LARYNX</div>
+              <h3>真混假声，<br />不再糊成一条线。</h3>
+              <p>实时解算声门闭合与甲环肌力比，一眼分清高音金属芯与室带硬挤。</p>
+            </div>
+
+            <div class="step-item" data-step="1">
+              <div class="step-idx mono">02 / FORMANT &amp; VOWEL</div>
+              <h3>泛音与元音，<br />换声窄化看得见。</h3>
+              <p>追踪 H1–H8 泛音列与 [a / ɔ / u] 共振舌位，换声点不再劈叉。</p>
+            </div>
+          </div>
+
+          <div class="sticky-phone">
+            <div class="sticky-screen">
+              <img class="sticky-layer show" id="layer0" src="./screen-anatomy.jpg" alt="解剖层析" />
+              <img class="sticky-layer" id="layer1" src="./screen-acoustics.jpg" alt="泛音与口型" />
+              <div class="focus-ring" id="focusRing" style="top: 14%; height: 29%;"></div>
+            </div>
+          </div>
+
+          <div class="step-col">
+            <div class="step-item" data-step="2">
+              <div class="step-idx mono">03 / TRUEDEPTH POSTURE</div>
+              <h3>仰头与横咧，<br />毫秒级防代偿。</h3>
+              <p>原深感捕捉张口度与头颈仰角，手持麦克风半遮嘴依然稳追。</p>
+            </div>
+
+            <div class="step-item" data-step="3">
+              <div class="step-idx mono">04 / PITCH &amp; VIBRATO</div>
+              <h3>抗噪基频轨，<br />颤音细节纤毫毕现。</h3>
+              <p>滤除现场欢呼与泛音锁偏，精准呈现 4.5–7 Hz 自然颤音。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE 2D BIOMECHANICS LIVE SANDBOX -->
+    <section class="lab-sec" id="playground">
+      <div class="center-head reveal">
+        <div class="kicker mono">Interactive Biomechanics</div>
+        <h2>拖动指尖，感受二维声区引擎</h2>
+        <p>横向调节 TA/CT 混声比例，纵向调节声门闭合强度，实时观察声带振动与泛音响应。</p>
+      </div>
+
+      <div class="instrument-deck reveal">
+        <div class="xy-pad" id="xyPad">
+          <div class="xy-grid"></div>
+          <span class="xy-label mono" style="top:12px; left:14px;">强闭合 · 高频芯 ↑</span>
+          <span class="xy-label mono" style="bottom:12px; left:14px;">轻闭合 · 柔和松弛 ↓</span>
+          <span class="xy-label mono" style="bottom:12px; right:14px;">CT 头声主导 →</span>
+          <span class="xy-label mono" style="top:12px; right:14px; color:rgba(244,102,88,0.65);">右上极区：挤卡边界</span>
+          <div class="xy-puck" id="xyPuck"></div>
+        </div>
+
+        <div class="live-scope">
+          <div class="scope-top">
+            <div class="scope-state" id="labStateTitle">强混金属芯 · A#4</div>
+            <div class="scope-tag mono" id="labStateTag">2.9kHz 歌手共振峰聚焦</div>
+          </div>
+          <canvas id="labCanvas"></canvas>
+          <div class="scope-foot mono">
+            <span id="labMetric1">声门闭合 78%</span>
+            <span id="labMetric2">假声带 外展松弛</span>
+            <span id="labMetric3">HNR 21.4 dB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 3D TITANIUM OPTICAL LENS & BEFORE/AFTER SCORE ROLLUP -->
+    <section class="cinema-split">
+      <div class="lens-card reveal">
+        <img src="./sculpture-lens.jpg" alt="声带CT 光学谐波镜头" loading="lazy" />
+        <div class="lens-overlay">
+          <div class="kicker mono" style="margin-bottom:4px;">On-Device Privacy</div>
+          <h3>物理实测透明分级，零云端上传</h3>
+          <p>音高、共振峰、口型为传感器实测；喉位与闭合为机理趋势参考。算完即焚。</p>
+        </div>
+      </div>
+
+      <div class="delta-card reveal" id="scoreSection">
         <div>
-          <div class="icon-seal">
-            <img src="./app-icon.png" alt="Vocal CT Icon" />
-            <div class="icon-seal-meta">
-              <span class="icon-seal-top mono">iOS 17+ · Native C++20 &amp; TrueDepth</span>
-              <span class="icon-seal-sub">实时声乐解剖与音高拍摄相机</span>
-            </div>
+          <div class="kicker mono">Before / After</div>
+          <h3 style="font-size:26px; margin:0; letter-spacing:-0.02em;">测出故障，给对练法</h3>
+          <div class="score-jump mono">
+            <span class="score-old">62</span>
+            <span class="score-arrow">→</span>
+            <span class="score-new" id="animScore">84</span>
           </div>
-
-          <h1>唱高音卡在哪，<br />一眼拍出来。</h1>
-
-          <p class="hero-desc">
-            把专业声学频谱、二维混声肌群趋势与原深感口型姿态装进 iPhone 取景框。边唱边看，直录 1080P 竖屏出片，或一键生成精确到秒的纠音对比报告。
+          <p style="font-size:14.5px; color:var(--fg-2); margin:0;">
+            内置施坦威钢琴跟练与 30 秒音域体检，唱完自动定位哪一秒扁嘴或挤卡，前后改善一目了然。
           </p>
-
-          <div class="cta-row">
-            <a class="btn-white" href="#beta">
-              <span>扫码进内测群 · 获取 TestFlight</span>
-              <span>→</span>
-            </a>
-            <a class="btn-glass" href="#skins">
-              <span>实机预览 10 款皮肤</span>
-            </a>
-          </div>
-
-          <div class="metrics-bar">
-            <div>
-              <div class="metric-val mono">&lt; 35 ms</div>
-              <div class="metric-lbl">端侧因果低延迟</div>
-            </div>
-            <div>
-              <div class="metric-val mono">8 大仪表</div>
-              <div class="metric-lbl">自由拖拽缩放编排</div>
-            </div>
-            <div>
-              <div class="metric-val mono">10 款皮肤</div>
-              <div class="metric-lbl">实时与导入视频通用</div>
-            </div>
-            <div>
-              <div class="metric-val mono">0 上传</div>
-              <div class="metric-lbl">音视频 100% 本机处理</div>
-            </div>
-          </div>
         </div>
-
-        <!-- Dual Staggered Real @3x iPhones -->
-        <div class="phones-stage">
-          <div class="device-shell device-front" id="phoneAnatomy" title="点击切换主视图">
-            <img src="./screen-anatomy.jpg" alt="声带CT 解剖双核实机画面：声带闭合、喉部肌群与A4实时音高轨" />
-          </div>
-          <div class="device-shell device-back" id="phoneAcoustics" title="点击切换主视图">
-            <img src="./screen-acoustics.jpg" alt="声带CT 泛音金属芯、元音空间雷达与原深感口型姿态实机画面" />
-          </div>
-
-          <div class="view-toggle" role="tablist">
-            <button type="button" class="active" id="btnViewAnatomy">解剖双核视图</button>
-            <button type="button" id="btnViewAcoustics">泛音与口型视图</button>
-          </div>
+        <div class="mini-report-thumb">
+          <img src="./card-compare.jpg" alt="前后对比报告卡" loading="lazy" />
         </div>
       </div>
     </section>
 
-    <!-- Brand Hardware Optical Sculpture Banner -->
-    <section class="lens-section">
-      <div class="wrap">
-        <div class="lens-banner">
-          <div class="lens-copy">
-            <div class="kicker mono">Acoustic Tomography Engine</div>
-            <h2>不是粗糙的音高跑分条，<br />而是掌上的实时声乐层析仪</h2>
-            <p>
-              传统练歌软件只告诉你“音高准不准”，却解释不了为什么同一个高音有人唱得通透有芯、有人却越唱越紧。声带CT 同步融合麦克风谐波结构与前置摄像头面部运动，把喉内肌力协同与喉外代偿习惯实时映射在画面上。
-            </p>
-            <div class="pill-tags">
-              <span class="pill-tag">2.5–3.5 kHz 歌手共振峰追踪</span>
-              <span class="pill-tag">三次泛音与现场欢呼抗误检</span>
-              <span class="pill-tag">贴麦半遮嘴姿态续追</span>
-              <span class="pill-tag">相册历史视频离线补全图层</span>
-            </div>
-          </div>
-          <div class="lens-media">
-            <img src="./sculpture-lens.jpg" alt="声带CT 光学谐波层析镜头视觉" />
-          </div>
-        </div>
+    <!-- 5. CONTINUOUS 60FPS CINEMA FILMSTRIP OF ALL 10 SKINS -->
+    <section class="skins-sec" id="skins">
+      <div class="center-head reveal" style="padding:0 24px;">
+        <div class="kicker mono">10 Studio Skins</div>
+        <h2>十款实拍皮肤，随曲风切换</h2>
+        <p>悬停或轻触任意画面，预览实机录制与相册视频导入效果。</p>
+      </div>
+
+      <div class="marquee-mask">
+        <div class="marquee-track" id="skinMarquee"></div>
       </div>
     </section>
 
-    <!-- Core Capabilities Bento -->
-    <section class="sec" id="capabilities">
-      <div class="wrap">
-        <div class="sec-header">
-          <div class="kicker mono">Core Capabilities</div>
-          <h2>从发声机理到短视频成片，一次闭环</h2>
-          <p>既能作为严肃练声的实时镜子，也能直接拍出极具辨识度的专业声乐短视频。</p>
-        </div>
-
-        <div class="feature-bento">
-          <article class="f-card f-span-7">
-            <div>
-              <div class="f-num mono">01 / 2D REGISTER SYSTEM</div>
-              <h3>二维正交声区：拒绝“真声到假声一条直线”</h3>
-              <p>
-                按 <strong>TA:CT 肌力主导比 × 声门闭合强度</strong> 两个独立正交维度实时解算六大声区，清晰区分「实≠真声、虚≠假声」。安全高喉位 Belting 只要假声带松弛、谐噪比稳定就不会误报红灯；唯有伴随室带挤压或仰头横咧代偿时才精准预警。
-              </p>
-            </div>
-            <div class="reg-grid">
-              <div class="reg-box"><strong>胸声</strong><span>TA 主导 · 厚实闭合</span></div>
-              <div class="reg-box"><strong>平衡混</strong><span>甲环均衡 · 换声顺滑</span></div>
-              <div class="reg-box gold"><strong>强混金属芯</strong><span>高频聚芯 · 室带外展</span></div>
-              <div class="reg-box"><strong>胸混</strong><span>中低过渡 · 柔和贴合</span></div>
-              <div class="reg-box"><strong>弱混</strong><span>边缘轻闭 · 低气压控制</span></div>
-              <div class="reg-box"><strong>头混</strong><span>CT 拉伸 · 清亮通透</span></div>
-            </div>
-          </article>
-
-          <article class="f-card f-span-5">
-            <div>
-              <div class="f-num mono">02 / TRUEDEPTH POSTURE</div>
-              <h3>原深感口型、下颌与仰头监测</h3>
-              <p>
-                高音上不去往往源于嘴角横咧白嗓、下颌前伸或下意识仰头借力。App 利用 iPhone 原深感相机毫秒级捕捉张口度、圆拢度与头颈仰角；即便手持麦克风遮挡嘴部，也能自动解耦不污染声学喉位，稳追上半脸姿态。
-              </p>
-            </div>
-            <div class="reg-box" style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="mono" style="color:#fff;">● 张口 52% · 唇形圆拢 · 头姿 +1°</span>
-              <span style="color:var(--emerald); font-size:12px;">防闪烁迟滞稳态</span>
-            </div>
-          </article>
-
-          <article class="f-card">
-            <div>
-              <div class="f-num mono">03 / HARMONIC &amp; VOWEL</div>
-              <h3>泛音金属芯与元音空间雷达</h3>
-              <p>直观观察 H1–H8 泛音列能量包络与 F1/F2 元音共振舌位（[a] / [ɔ] / [e] / [i] / [u]），换声区圆唇窄化是否到位一目了然。</p>
-            </div>
-            <div class="mono" style="font-size:12.5px; color:var(--ice);">F1 595 Hz · F3 2,830 Hz · HNR 19.2 dB</div>
-          </article>
-
-          <article class="f-card">
-            <div>
-              <div class="f-num mono">04 / DIRECT &amp; IMPORT</div>
-              <h3>1080P 竖屏直录 &amp; 相册视频导入</h3>
-              <p>支持戴单耳蓝牙耳机听伴奏、手机底麦纯净收干声直录 1080P 视频；也可导入相册里以前拍好的清唱或演出视频，离线合成全套声带CT 仪表。</p>
-            </div>
-            <div class="mono" style="font-size:12.5px; color:var(--champagne);">1080×1920 · 60fps 原生渲染导出</div>
-          </article>
-
-          <article class="f-card">
-            <div>
-              <div class="f-num mono">05 / STEINWAY DRILLS</div>
-              <h3>施坦威钢琴跟练与个人零点校准</h3>
-              <p>内置「稳喉五度音阶」「换声圆唇窄化」「实芯闭合长音」钢琴带练，并支持 3 秒发“啊”音完成个人声道长度与平视角度基准校准。</p>
-            </div>
-            <div class="mono" style="font-size:12.5px; color:var(--emerald);">男女声部自适应 · 独立跟练视图</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Real Diagnosis & Before/After Cards -->
-    <section class="sec" id="diagnosis">
-      <div class="wrap reports-layout">
+    <!-- 6. MINIMALIST BETA PASS -->
+    <section class="beta-sec" id="beta">
+      <div class="beta-box reveal">
         <div>
-          <div class="kicker mono">Actionable Diagnostics</div>
-          <h2>测出问题，给对练法，<br />前后进步拿数据说话</h2>
-          <p style="font-size:16px; color:var(--text-2); margin:0;">
-            唱完自动生成高清长图报告：不仅标出哪一秒、哪个音出现了扁嘴白嗓或抬喉挤压，还能把调整前后的两遍录音同屏量化对比。
-          </p>
-
-          <div class="report-list">
-            <div class="report-point">
-              <strong>30 秒音域体检卡</strong>
-              <span>快速摸清当前稳态音域、最高音上限、自然换声点以及音准、喉位、体态三维协调得分。</span>
-            </div>
-            <div class="report-point">
-              <strong>时间点级故障处方</strong>
-              <span>拒绝笼统空话——精确到 <span class="mono">02.5s · A#4</span> 等具体乐句位置，直接给出大白话纠偏动作建议。</span>
-            </div>
-            <div class="report-point">
-              <strong>A / B 纠音前后对比卡</strong>
-              <span>用「高音大白嗓 vs 圆唇窄化」等对比实测，直观对比仰头代偿率、扁嘴率与声音纯净度 HNR 的真实改善幅度。</span>
-            </div>
-          </div>
+          <div class="kicker mono">Early Access</div>
+          <h2>加入首轮内测交流群</h2>
+          <p>微信扫码进群，直接领取 iOS TestFlight 安装链接（支持 iOS 17+）。</p>
+          <a class="btn-hero" id="qrDownloadBtn" href="./wechat_group_qr.png" download="声带CT内测群二维码.png" style="display:inline-block;">
+            保存群二维码图片
+          </a>
         </div>
 
-        <div class="cards-duo">
-          <div class="report-frame">
-            <img src="./card-compare.jpg" alt="声带CT 高音大白嗓 vs 圆唇窄化前后对比实测报告卡" loading="lazy" />
+        <div class="qr-glass">
+          <div class="qr-frame">
+            <img class="js-qr-img" src="./wechat_group_qr.png" alt="声带CT 内测微信群二维码" />
           </div>
-          <div class="report-frame offset">
-            <img src="./card-report.jpg" alt="声带CT 30秒音域体检报告卡" loading="lazy" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10 Authentic SwiftUI Skins Interactive Showcase -->
-    <section class="sec" id="skins">
-      <div class="wrap">
-        <div class="sec-header">
-          <div class="kicker mono">10 Studio Skins</div>
-          <h2>引擎出数据，10 款皮肤随场景切换</h2>
-          <p>无论是亮白墙居家自拍、暗光 Livehouse 演出、国风翻唱还是声乐教室投屏教学，点选右侧任意皮肤即可查看实机成片效果。</p>
-        </div>
-
-        <div class="skins-layout">
-          <div class="skin-phone-wrap">
-            <img id="liveSkinImage" src="./skin-2.jpg" alt="声带CT 实机皮肤预览" />
-          </div>
-
-          <div>
-            <div class="skin-selector-grid" id="skinGrid"></div>
-            <div class="skin-caption-box" id="skinDescBox">
-              <strong style="color:#fff; display:block; margin-bottom:4px;" id="skinTitleText">黑金CT · 曜石鎏金</strong>
-              <span id="skinBodyText">声带CT 招牌精密仪器配色：深邃黑曜石底衬配 24K 鎏金刻度与解剖描边，声学层析辨识度最强，适合硬核唱功拆解与高音挑战出片。</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Scientific Rigor & On-Device Privacy -->
-    <section class="sec" id="rigor">
-      <div class="wrap">
-        <div class="sec-header">
-          <div class="kicker mono">Scientific Boundary &amp; Privacy</div>
-          <h2>专业口径经得起推敲，个人隐私寸步不出手机</h2>
-        </div>
-
-        <div class="spec-two">
-          <div class="spec-panel">
-            <h3>透明区分「物理实测」与「声学反推」</h3>
-            <p style="font-size:14px; color:var(--text-2); margin:0 0 16px;">
-              声带CT 是声乐训练与音频可视化工具（非医疗诊断器械）。我们坚持向每位歌者与声乐老师坦诚标注每一项指标的物理属性：
-            </p>
-            <div class="spec-row">
-              <strong style="color:var(--emerald);">物理实测指标（传感器直接测量）</strong>
-              基频 F0 / 音高音分、4.5–7 Hz 颤音速率、谐噪比 HNR、2.5–3.5 kHz 歌手共振峰能量、面部张口百分比、唇形圆展比与 3D 头颈俯仰角。
-            </div>
-            <div class="spec-row">
-              <strong style="color:var(--champagne);">声学机理趋势参考（多模态联合反推）</strong>
-              相对喉位升降（高音区自动降权并扣除圆唇干扰）、TA/CT 肌力协同比例、声门闭合度与假声带外展/挤压状态，用于辅助建立发声内部体感。
-            </div>
-          </div>
-
-          <div class="spec-panel">
-            <h3>无需注册登录 · 100% 本机内存算完即焚</h3>
-            <p style="font-size:14px; color:var(--text-2); margin:0 0 16px;">
-              所有实时 DSP 音频解算与 ARKit 原深感面部参数提取均在你的 iPhone 本地芯片独立完成：
-            </p>
-            <div class="spec-row">
-              <strong>零录音与视频上传</strong>
-              没有任何云端音视频处理服务器。日常破音练声、素颜跟练画面全部只留在你自己的手机里。
-            </div>
-            <div class="spec-row">
-              <strong>不存储人脸网格、无广告追踪</strong>
-              面部姿态仅在当前画面帧的易失内存中参与角度计算，算完即刻释放；不采集手机号与广告标识符（IDFA）。
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Join Beta Pass -->
-    <section class="sec" id="beta">
-      <div class="wrap">
-        <div class="pass-panel">
-          <div>
-            <div class="kicker mono">Early Access</div>
-            <h2 style="font-size:clamp(26px, 3.4vw, 38px); margin:0 0 12px; letter-spacing:-0.025em;">加入「声带CT」首轮内测交流群</h2>
-            <p style="font-size:15.5px; color:var(--text-2); margin:0;">
-              与第一批歌手、声乐老师和独立音乐人一起抢先体验 iOS TestFlight 内测版，交流高音换声心得、直接向开发者提功能建议。
-            </p>
-            <div class="pass-list">
-              <div>1. <strong>电脑浏览</strong>：直接用微信扫右侧二维码进群；<strong>手机浏览</strong>：点击下方按钮或长按保存二维码，打开微信「扫一扫 → 相册」进群。</div>
-              <div>2. 进群即可获取最新 <strong>iOS TestFlight 安装链接</strong>（需 iPhone 运行 iOS 17.0 及以上系统）。</div>
-              <div>3. 若群满 200 人或二维码更新中，可在抖音搜 <strong>「声带CT」</strong> 进主页粉丝群，或发邮件至 <span class="mono">857046566@qq.com</span>。</div>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:12px;">
-              <a class="btn-glass" href="./support.html">快速上手指南</a>
-              <a class="btn-glass" href="./privacy.html">隐私政策与非医疗声明</a>
-            </div>
-          </div>
-
-          <div class="qr-ticket">
-            <div class="qr-box">
-              <img id="communityQrImg" src="./wechat_group_qr.png" alt="声带CT 内测微信群二维码" />
-            </div>
-            <div style="font-size:15.5px; font-weight:640; margin-bottom:4px;" id="communityTitle">声带 CT 🎙️ 内测群</div>
-            <div style="font-size:12.5px; color:var(--text-3); margin-bottom:16px;" id="communityNotice">微信扫码或保存图片至相册扫码进群</div>
-            <a class="btn-white" id="qrDownloadBtn" href="./wechat_group_qr.png" download="声带CT内测群二维码.png" style="padding:9px 18px; font-size:13px;">
-              保存群二维码
-            </a>
-          </div>
+          <div class="qr-caption js-qr-title">声带 CT 🎙️ 内测群</div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Instant Frosted QR Modal -->
+  <div class="modal-backdrop" id="qrModal" aria-hidden="true">
+    <div class="modal-card">
+      <div style="font-size:18px; font-weight:660; margin-bottom:4px;" class="js-qr-title">声带 CT 🎙️ 内测群</div>
+      <div style="font-size:13px; color:var(--fg-2); margin-bottom:18px;">微信扫一扫，或保存图片到相册扫码获取 TestFlight</div>
+      <div class="qr-frame" style="margin:0 auto 18px; width:196px; height:196px;">
+        <img class="js-qr-img" src="./wechat_group_qr.png" alt="声带CT 内测群二维码" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <a class="nav-btn" id="modalQrSave" href="./wechat_group_qr.png" download="声带CT内测群二维码.png" style="display:inline-grid; place-items:center;">保存二维码</a>
+        <button class="btn-ghost" type="button" id="closeModalBtn" style="padding:7px 18px; font-size:12.5px;">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    <div class="wrap foot-row">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <img src="./favicon.png" alt="" width="20" height="20" style="border-radius:5px;" />
-        <span>© 2026 声带CT (Vocal CT) · 联系邮箱：<span class="mono">857046566@qq.com</span></span>
-        <a id="icpLink" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="display:none; color:var(--text-3);"></a>
+    <div class="foot-inner">
+      <div style="display:flex; align-items:center; gap:9px; flex-wrap:wrap;">
+        <img src="./favicon.png" alt="" width="18" height="18" style="border-radius:4px;" />
+        <span>© 2026 声带CT (Vocal CT) · <span class="mono">857046566@qq.com</span></span>
+        <a id="icpLink" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="display:none;"></a>
       </div>
       <div class="foot-links">
-        <a href="./support.html">使用说明与技术支持</a>
-        <a href="./privacy.html">隐私政策与免责声明</a>
+        <a href="./support.html">使用说明</a>
+        <a href="./privacy.html">隐私政策与非医疗声明</a>
       </div>
     </div>
   </footer>
 
   <script>
-    // Optional MIIT ICP Filing Number (populated automatically by scripts/pack_aliyun_web.sh once vocalct.cn ICP is approved)
+    // ICP slot (auto-injected by pack_aliyun_web.sh after vocalct.cn ICP approval)
     const SITE_ICP_NUMBER = "";
     if (SITE_ICP_NUMBER) {
       const el = document.getElementById("icpLink");
@@ -1080,82 +1024,379 @@
       el.style.display = "inline";
     }
 
-    // 1. Hero Dual-iPhone Interactive Swap
-    const phoneAnatomy = document.getElementById("phoneAnatomy");
-    const phoneAcoustics = document.getElementById("phoneAcoustics");
-    const btnAnatomy = document.getElementById("btnViewAnatomy");
-    const btnAcoustics = document.getElementById("btnViewAcoustics");
-
-    function setHeroView(which) {
-      if (which === "anatomy") {
-        phoneAnatomy.className = "device-shell device-front";
-        phoneAcoustics.className = "device-shell device-back";
-        btnAnatomy.classList.add("active");
-        btnAcoustics.classList.remove("active");
-      } else {
-        phoneAcoustics.className = "device-shell device-front";
-        phoneAnatomy.className = "device-shell device-back";
-        btnAcoustics.classList.add("active");
-        btnAnatomy.classList.remove("active");
-      }
-    }
-    btnAnatomy.addEventListener("click", () => setHeroView("anatomy"));
-    btnAcoustics.addEventListener("click", () => setHeroView("acoustics"));
-    phoneAnatomy.addEventListener("click", () => setHeroView("anatomy"));
-    phoneAcoustics.addEventListener("click", () => setHeroView("acoustics"));
-
-    // 2. 10 Real SwiftUI Studio Skins Switcher
-    const SKINS = [
-      { idx: 2, name: "黑金CT", sub: "曜石鎏金", dot: "#ffce66", desc: "声带CT 招牌精密仪器配色：深邃黑曜石底衬配 24K 鎏金刻度与解剖描边，声学层析辨识度最强，适合硬核唱功拆解与高音挑战出片。" },
-      { idx: 0, name: "实拍极简", sub: "大字短视频", dot: "#f8da9e", desc: "专为抖音、小红书竖屏自拍出镜调校：1.4 倍醒目大字号，烟熏半透底配暖香槟金与冰蓝双色，不抢人脸又一眼看清高音实力。" },
-      { idx: 1, name: "冰透磨砂", sub: "冷银水晶", dot: "#9ef2ff", desc: "光学冷银高光边框配深海蓝烟熏衬底，即使站在明亮白墙或顶光下自拍，文字与音高曲线依然清透锐利。" },
-      { idx: 8, name: "水墨丹青", sub: "玄墨朱砂", dot: "#fc8262", desc: "东方宣墨灰底配温润朱砂印红与青瓷绿点缀，克制雅致，契合国风、古风、民谣与抒情慢歌翻唱。" },
-      { idx: 4, name: "复古录音棚", sub: "暖橘胶片", dot: "#ff9a3a", desc: "灵感源自经典电子管调音台：哑光暖炭灰配琥珀荧光橘，充满模拟胶片与独立音乐人录音室氛围。" },
-      { idx: 3, name: "暗夜霓虹", sub: "电光青紫", dot: "#ff5cf4", desc: "适合 KTV 包厢、Livehouse 暗光舞台或摇滚电音曲风：激光青与霓虹洋红高饱和撞色，暗场冲击力极强。" },
-      { idx: 5, name: "高对比", sub: "远距教学", dot: "#ffe034", desc: "专为声乐教室三脚架远拍与大屏投屏设计：深海军蓝底配明黄与亮青高对比曲线，隔着两米也能看清音高细节。" },
-      { idx: 6, name: "翡翠声纳", sub: "清透监护", dot: "#54f8b0", desc: "深林墨绿底配荧光薄荷绿波形，清爽护眼，长时间跟琴练声与做音阶耐力训练时视觉最舒适。" },
-      { idx: 7, name: "落日玫瑰", sub: "柔粉流金", dot: "#ff92c2", desc: "晚霞梅子磨砂底配樱花粉与玫瑰金，柔和温暖，适合 R&B、情歌与日常温柔曲风记录。" },
-      { idx: 9, name: "深海极光", sub: "午夜蓝青", dot: "#48f6e8", desc: "午夜深蓝宝石底衬配极光青绿流光，沉静通透，适合空灵女声、弱混头声与大动态吟唱。" }
-    ];
-
-    const skinGrid = document.getElementById("skinGrid");
-    const liveSkinImg = document.getElementById("liveSkinImage");
-    SKINS.forEach((s, i) => {
-      // Preload image
-      const pre = new Image();
-      pre.src = `./skin-${s.idx}.jpg`;
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "skin-tab" + (i === 0 ? " active" : "");
-      btn.innerHTML = `
-        <span class="skin-tab-name"><span class="skin-dot" style="background:${s.dot}; box-shadow:0 0 8px ${s.dot}"></span>${s.name}</span>
-        <span class="skin-tab-sub">${s.sub}</span>
-      `;
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".skin-tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        liveSkinImg.src = `./skin-${s.idx}.jpg`;
-        document.getElementById("skinTitleText").textContent = `${s.name} · ${s.sub}`;
-        document.getElementById("skinBodyText").textContent = s.desc;
+    // Apple OS Blur-to-Sharp Scroll Reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add("in");
       });
-      skinGrid.appendChild(btn);
-    });
+    }, { threshold: 0.14 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-    // 3. Dynamic WeChat Beta Group QR Sync from ./community.json
+    // QR Modal
+    const modal = document.getElementById("qrModal");
+    document.querySelectorAll("[data-open-qr]").forEach((b) => {
+      b.addEventListener("click", () => modal.classList.add("open"));
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    // 1. HERO FULL-BLEED 60FPS ACOUSTIC RETICLE & HARMONIC FILAMENT CANVAS + 3D PHONE TILT
+    (function initHeroCinema() {
+      const canvas = document.getElementById("heroFieldCanvas");
+      const ctx = canvas.getContext("2d");
+      const phone = document.getElementById("heroPhone3D");
+      const glare = document.getElementById("phoneGlare");
+      let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let mx = 0.5, my = 0.4, tx = 0.5, ty = 0.4, phase = 0;
+
+      function resize() {
+        w = canvas.parentElement.clientWidth;
+        h = canvas.parentElement.clientHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      window.addEventListener("pointermove", (e) => {
+        tx = e.clientX / window.innerWidth;
+        ty = e.clientY / window.innerHeight;
+      });
+
+      function tick() {
+        mx += (tx - mx) * 0.06;
+        my += (ty - my) * 0.06;
+
+        // 3D Titanium iPhone subtle perspective tilt + moving specular light
+        if (window.innerWidth > 768) {
+          const rotY = (mx - 0.5) * 11;
+          const rotX = (0.45 - my) * 8;
+          phone.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+          glare.style.setProperty("--gx", `${(mx * 100).toFixed(1)}%`);
+          glare.style.setProperty("--gy", `${(my * 100).toFixed(1)}%`);
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5;
+        const cy = h * 0.54;
+        const radius = Math.min(w, h) * 0.40;
+
+        // Rotating AppIcon Concentric CT Optical Reticle Ring
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(phase * 0.08);
+        ctx.strokeStyle = "rgba(214, 224, 240, 0.09)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(235, 208, 158, 0.14)";
+        for (let i = 0; i < 72; i++) {
+          const ang = (i / 72) * Math.PI * 2;
+          const len = i % 18 === 0 ? 14 : (i % 6 === 0 ? 8 : 4);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * (radius - len), Math.sin(ang) * (radius - len));
+          ctx.lineTo(Math.cos(ang) * radius, Math.sin(ang) * radius);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Silky Multi-Harmonic Optical Filaments across Hero Stage
+        const grad = ctx.createLinearGradient(w * 0.08, 0, w * 0.92, 0);
+        grad.addColorStop(0.0, "rgba(124, 201, 248, 0)");
+        grad.addColorStop(0.24, "rgba(124, 201, 248, 0.42)");
+        grad.addColorStop(0.5, "rgba(176, 164, 250, 0.50)");
+        grad.addColorStop(0.76, "rgba(235, 208, 158, 0.44)");
+        grad.addColorStop(1.0, "rgba(235, 208, 158, 0)");
+
+        const ampBoost = 0.85 + (mx - 0.5) * 0.25;
+        for (let k = 0; k < 6; k++) {
+          ctx.beginPath();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = k === 0 ? 1.6 : 0.85;
+          ctx.globalAlpha = 0.82 - k * 0.12;
+          for (let x = 0; x <= w; x += 6) {
+            const u = (x - cx) / (w * 0.42);
+            const env = Math.exp(-2.2 * u * u);
+            const y = cy + env * ampBoost * (1 - k * 0.13) * (
+              Math.sin(x * 0.014 - phase * 1.9 + k * 0.26) * 56 +
+              Math.sin(x * 0.031 + phase * 1.2 - k * 0.15) * 24
+            );
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        phase += 0.022;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    // 2. SCROLL-PINNED 4-STAGE CT LAYER DISSECTION
+    (function initScrollDissect() {
+      const track = document.getElementById("dissect");
+      const l0 = document.getElementById("layer0");
+      const l1 = document.getElementById("layer1");
+      const ring = document.getElementById("focusRing");
+      const items = document.querySelectorAll(".step-item");
+
+      const RING_BOXES = [
+        { layer: 0, top: "13.5%", height: "29.5%" }, // Glottis & Larynx top cards
+        { layer: 1, top: "13.5%", height: "29.5%" }, // Harmonic & Vowel top cards
+        { layer: 1, top: "63.5%", height: "8.5%" },  // TrueDepth Posture capsule
+        { layer: 0, top: "71.5%", height: "13.5%" }  // Pitch & Vibrato trajectory
+      ];
+
+      function activateStep(idx) {
+        items.forEach((el, i) => el.classList.toggle("active", i === idx));
+        const cfg = RING_BOXES[idx];
+        l0.classList.toggle("show", cfg.layer === 0);
+        l1.classList.toggle("show", cfg.layer === 1);
+        ring.style.top = cfg.top;
+        ring.style.height = cfg.height;
+      }
+
+      items.forEach((el, i) => el.addEventListener("click", () => activateStep(i)));
+
+      window.addEventListener("scroll", () => {
+        if (window.innerWidth <= 920) return;
+        const rect = track.getBoundingClientRect();
+        const scrollable = rect.height - window.innerHeight;
+        if (scrollable <= 0) return;
+        const p = Math.max(0, Math.min(0.999, -rect.top / scrollable));
+        const idx = Math.floor(p * 4);
+        activateStep(idx);
+      }, { passive: true });
+    })();
+
+    // 3. INTERACTIVE 2D VOCAL BIOMECHANICS LIVE OSCILLOSCOPE & GLOTTIS ENGINE
+    (function initBiomechanicsLab() {
+      const pad = document.getElementById("xyPad");
+      const puck = document.getElementById("xyPuck");
+      const canvas = document.getElementById("labCanvas");
+      const ctx = canvas.getContext("2d");
+      let px = 0.68, py = 0.26; // x: TA(0)->CT(1), y: HighClosure(0)->LowClosure(1)
+      let t = 0, dragging = false;
+
+      function updateReadout() {
+        const closure = Math.round((1 - py) * 86 + 10);
+        const strain = (1 - py) > 0.78 && px < 0.42;
+        const airy = py > 0.66;
+        const heady = px > 0.62 && py >= 0.35;
+
+        let title = "平衡混声 · G4", tag = "甲环肌力均衡协同", tagCol = "#7cc9f8", ff = "外展松弛", hnr = (22.5 - py * 7).toFixed(1);
+        if (strain) {
+          title = "室带挤卡预警 · C5";
+          tag = "假声带内收挤压 · 建议卸力";
+          tagCol = "#f46658";
+          ff = "内收挤压";
+          hnr = "10.8";
+        } else if (!airy && (1 - py) >= 0.62 && px >= 0.42) {
+          title = "强混金属芯 · A#4";
+          tag = "2.9kHz 歌手共振峰聚焦";
+          tagCol = "#76e0ad";
+          ff = "外展通透";
+          hnr = "21.4";
+        } else if (airy) {
+          title = "气声弱混 · F4";
+          tag = "边缘轻贴 · 低声门下压";
+          tagCol = "#ebd09e";
+          ff = "完全放松";
+        } else if (heady) {
+          title = "清透头混 · C#5";
+          tag = "CT 环甲肌拉伸主导";
+          tagCol = "#7cc9f8";
+        } else if (px < 0.38) {
+          title = "厚实胸声 · D4";
+          tag = "TA 声带肌主导实闭";
+          tagCol = "#ebd09e";
+        }
+
+        document.getElementById("labStateTitle").textContent = title;
+        const tagEl = document.getElementById("labStateTag");
+        tagEl.textContent = tag;
+        tagEl.style.color = tagCol;
+        document.getElementById("labMetric1").textContent = `声门闭合 ${closure}%`;
+        document.getElementById("labMetric2").textContent = `假声带 ${ff}`;
+        document.getElementById("labMetric3").textContent = `HNR ${hnr} dB`;
+      }
+
+      function movePuck(clientX, clientY) {
+        const r = pad.getBoundingClientRect();
+        px = Math.max(0.06, Math.min(0.94, (clientX - r.left) / r.width));
+        py = Math.max(0.08, Math.min(0.92, (clientY - r.top) / r.height));
+        puck.style.left = (px * 100) + "%";
+        puck.style.top = (py * 100) + "%";
+        pad.style.setProperty("--px", (px * 100) + "%");
+        pad.style.setProperty("--py", (py * 100) + "%");
+        updateReadout();
+      }
+
+      pad.addEventListener("pointerdown", (e) => { dragging = true; pad.setPointerCapture(e.pointerId); movePuck(e.clientX, e.clientY); });
+      pad.addEventListener("pointermove", (e) => { if (dragging) movePuck(e.clientX, e.clientY); });
+      pad.addEventListener("pointerup", () => { dragging = false; });
+      updateReadout();
+
+      function renderLab() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.clientWidth, ch = canvas.clientHeight;
+        if (canvas.width !== cw * dpr || canvas.height !== ch * dpr) {
+          canvas.width = cw * dpr;
+          canvas.height = ch * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+
+        const closure = 1 - py;
+        const strain = closure > 0.78 && px < 0.42;
+        const mainColor = strain ? "#f46658" : (closure > 0.58 ? "#ebd09e" : "#7cc9f8");
+
+        // Left 38%: Live Vibrating Glottal Endoscope Ring
+        const gx = cw * 0.21, gy = ch * 0.52, gr = Math.min(cw * 0.17, ch * 0.40);
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Outer false vocal folds (squeeze inward when strained!)
+        const ffSpread = strain ? gr * 0.22 : gr * 0.48;
+        ctx.strokeStyle = strain ? "rgba(244,102,88,0.8)" : "rgba(118,224,173,0.45)";
+        ctx.lineWidth = 2;
+        [-1, 1].forEach((dir) => {
+          ctx.beginPath();
+          ctx.moveTo(gx + dir * ffSpread, gy - gr * 0.62);
+          ctx.quadraticCurveTo(gx + dir * (ffSpread * 0.65), gy, gx + dir * ffSpread, gy + gr * 0.62);
+          ctx.stroke();
+        });
+
+        // Vibrating true vocal folds aperture
+        const vib = Math.abs(Math.sin(t * (3.2 + px * 2.4)));
+        const slitHalfW = (0.04 + (1 - closure) * 0.22) * gr * (0.4 + 0.6 * vib);
+        const foldLen = gr * (0.56 + px * 0.22); // CT stretches vocal fold length!
+        ctx.fillStyle = mainColor;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, slitHalfW + 8, foldLen, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.92;
+        ctx.strokeStyle = mainColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, Math.max(1.2, slitHalfW), foldLen, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Right 58%: Live H1..H10 Harmonic Overtone Bars + Singers Formant Envelope
+        const bx0 = cw * 0.45, bw = (cw * 0.50) / 10;
+        for (let hIdx = 0; hIdx < 10; hIdx++) {
+          const slope = Math.pow(0.84 + closure * 0.14, hIdx);
+          const formantBoost = (hIdx >= 4 && hIdx <= 6) ? (0.45 + closure * 0.75) : 1.0;
+          const jitter = strain ? (Math.sin(t * 17 + hIdx * 3) * 0.14) : (Math.sin(t * 4 + hIdx) * 0.04);
+          const val = Math.max(0.08, Math.min(0.96, slope * formantBoost * (0.72 + jitter)));
+          const bh = val * (ch * 0.72);
+          const x = bx0 + hIdx * bw;
+          const y = ch * 0.86 - bh;
+
+          const barCol = strain ? "#f46658" : (hIdx >= 4 ? "#ebd09e" : "#7cc9f8");
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.beginPath();
+          ctx.roundRect(x + 3, ch * 0.14, bw - 7, ch * 0.72, 5);
+          ctx.fill();
+
+          ctx.fillStyle = barCol;
+          ctx.beginPath();
+          ctx.roundRect(x + 3, y, bw - 7, bh, 5);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(214,222,235,0.4)";
+          ctx.font = "10px ui-monospace, SF Mono, monospace";
+          ctx.fillText("H" + (hIdx + 1), x + 4, ch * 0.96);
+        }
+
+        t += 0.065;
+        requestAnimationFrame(renderLab);
+      }
+      requestAnimationFrame(renderLab);
+    })();
+
+    // 4. ANIMATED BEFORE/AFTER SCORE COUNTER (62 -> 84)
+    (function initScoreCounter() {
+      const scoreEl = document.getElementById("animScore");
+      let played = false;
+      const obs = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && !played) {
+          played = true;
+          const start = performance.now();
+          function step(now) {
+            const p = Math.min(1, (now - start) / 1100);
+            const ease = 1 - Math.pow(1 - p, 3);
+            scoreEl.textContent = Math.round(62 + (84 - 62) * ease);
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+      }, { threshold: 0.45 });
+      obs.observe(document.getElementById("scoreSection"));
+    })();
+
+    // 5. CONTINUOUS 60FPS CINEMA FILMSTRIP OF ALL 10 SKINS
+    (function initSkinMarquee() {
+      const SKINS = [
+        { idx: 2, name: "黑金CT", sub: "曜石鎏金" },
+        { idx: 0, name: "实拍极简", sub: "大字短视频" },
+        { idx: 1, name: "冰透磨砂", sub: "冷银水晶" },
+        { idx: 8, name: "水墨丹青", sub: "玄墨朱砂" },
+        { idx: 3, name: "暗夜霓虹", sub: "电光青紫" },
+        { idx: 4, name: "复古录音棚", sub: "暖橘胶片" },
+        { idx: 5, name: "高对比", sub: "远距教学" },
+        { idx: 6, name: "翡翠声纳", sub: "清透监护" },
+        { idx: 7, name: "落日玫瑰", sub: "柔粉流金" },
+        { idx: 9, name: "深海极光", sub: "午夜蓝青" }
+      ];
+      const track = document.getElementById("skinMarquee");
+      const doubled = [...SKINS, ...SKINS];
+      track.innerHTML = doubled.map((s) => `
+        <div class="skin-card">
+          <img src="./skin-${s.idx}.jpg" alt="${s.name}" loading="lazy" />
+          <div class="skin-label"><span>${s.name}</span><span>${s.sub}</span></div>
+        </div>
+      `).join("");
+
+      let x = 0, paused = false;
+      track.addEventListener("pointerenter", () => { paused = true; });
+      track.addEventListener("pointerleave", () => { paused = false; });
+
+      function glide() {
+        if (!paused) {
+          x -= 0.55;
+          const half = track.scrollWidth / 2;
+          if (half > 0 && -x >= half) x += half;
+          track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+        }
+        requestAnimationFrame(glide);
+      }
+      requestAnimationFrame(glide);
+    })();
+
+    // 6. Sync Dynamic WeChat Group QR from ./community.json
     (async function syncQR() {
       try {
         const res = await fetch("./community.json?t=" + Math.floor(Date.now() / 60000));
         if (!res.ok) return;
         const cfg = await res.json();
-        if (cfg.title) document.getElementById("communityTitle").textContent = cfg.title;
-        if (cfg.notice) document.getElementById("communityNotice").textContent = cfg.notice;
+        if (cfg.title) document.querySelectorAll(".js-qr-title").forEach((el) => { el.textContent = cfg.title; });
         if (cfg.qr_ready && cfg.qr_image_url) {
           const url = cfg.qr_image_url.includes("github.io") && location.hostname !== "icdats.github.io"
             ? "./wechat_group_qr.png"
             : cfg.qr_image_url;
-          document.getElementById("communityQrImg").src = url;
+          document.querySelectorAll(".js-qr-img").forEach((el) => { el.src = url; });
           document.getElementById("qrDownloadBtn").href = url;
+          document.getElementById("modalQrSave").href = url;
         }
       } catch (_) {}
     })();
