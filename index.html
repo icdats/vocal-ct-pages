@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>声带CT · Vocal CT — 实时声乐相机</title>
-  <meta name="description" content="让每一次发声，清晰可见。实时捕捉音高音准、混声状态、泛音共鸣与口型姿态的 iOS 声乐相机。" />
+  <meta name="description" content="让每一次发声，清晰可见。实时捕捉音高音准、混声状态、声道共鸣与口型姿态的 iOS 声乐相机。" />
   <meta name="theme-color" content="#06080c" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./app-icon.png" />
@@ -41,15 +41,13 @@
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: none; }
 
-    /* Subtle Horizontal Fade Hairline Divider (replaces boxed containers) */
     .section-divider {
       max-width: 1240px;
       height: 1px;
       margin: 0 auto;
-      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.08) 75%, transparent 100%);
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.075) 24%, rgba(255, 255, 255, 0.075) 76%, transparent 100%);
     }
 
-    /* GPU-Only Smooth Scroll Entrance */
     .fade-up {
       opacity: 0;
       transform: translate3d(0, 22px, 0);
@@ -63,7 +61,7 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* 1. SEAMLESS BORDERLESS HEADER (Exact Detail / Apple openness — ZERO plastic box) */
+    /* 1. SEAMLESS BORDERLESS HEADER */
     .header-fixed {
       position: fixed;
       top: 0;
@@ -75,7 +73,7 @@
       border-bottom: 1px solid transparent;
     }
     .header-fixed.scrolled {
-      background: rgba(6, 8, 12, 0.78);
+      background: rgba(6, 8, 12, 0.80);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       border-bottom-color: rgba(255, 255, 255, 0.06);
@@ -118,7 +116,6 @@
     .nav-center a { transition: color 0.18s ease; }
     .nav-center a:hover { color: #ffffff; }
 
-    /* Clean Matte Tactile Buttons (Zero glossy plastic bevels) */
     .btn-nav {
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -176,11 +173,11 @@
     }
     .btn-text-link:hover { color: #ffffff; }
 
-    /* 2. HERO — LIVING APP-ICON CONCENTRIC DIAL & TRI-COLOR GABOR WAVE SHADER */
+    /* 2. HERO — CLEAN LIVING APP-ICON CONCENTRIC DIAL & TRI-COLOR GABOR WAVE */
     .hero {
       position: relative;
-      min-height: 98vh;
-      padding: 118px 28px 36px;
+      min-height: 96vh;
+      padding: 112px 28px 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -202,7 +199,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 150px;
+      height: 140px;
       background: linear-gradient(180deg, transparent 0%, var(--bg) 100%);
       z-index: 1;
       pointer-events: none;
@@ -214,17 +211,16 @@
       max-width: 1040px;
       margin: 0 auto;
     }
-    /* Borderless Typographic Eyebrow (Zero plastic pill!) */
     .hero-eyebrow {
       font-size: 12px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(212, 222, 240, 0.48);
+      color: rgba(212, 222, 240, 0.46);
       margin-bottom: 18px;
       font-weight: 520;
     }
     .hero h1 {
-      font-size: clamp(38px, 5.3vw, 68px);
+      font-size: clamp(38px, 5.2vw, 66px);
       line-height: 1.1;
       letter-spacing: -0.036em;
       font-weight: 710;
@@ -240,11 +236,11 @@
       color: transparent;
     }
     .hero-lead {
-      font-size: clamp(16px, 1.65vw, 18.5px);
+      font-size: clamp(16px, 1.65vw, 18px);
       line-height: 1.65;
       color: rgba(226, 233, 245, 0.62);
-      max-width: 580px;
-      margin: 0 auto 30px;
+      max-width: 560px;
+      margin: 0 auto 28px;
       font-weight: 410;
     }
     .hero-actions {
@@ -255,26 +251,15 @@
       gap: 10px;
     }
 
+    /* Clean unobstructed optical dial space (no text behind the glowing wave!) */
     .hero-dial-spacer {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 760px;
-      height: clamp(320px, 43vh, 430px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 10px;
+      height: clamp(340px, 46vh, 450px);
       pointer-events: none;
     }
-    .dial-caption {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      color: rgba(214, 224, 242, 0.30);
-      text-transform: uppercase;
-    }
 
-    /* Minimal Corner Scan Badge */
     .corner-qr {
       position: absolute;
       right: max(36px, calc((100vw - 1320px) / 2 + 28px));
@@ -303,14 +288,13 @@
     }
     .corner-qr-box img { width: 100%; height: 100%; object-fit: contain; }
 
-    /* 3. OPEN BORDERLESS 1280PX STUDIO STAGE (Zero nested plastic cards!) */
+    /* 3. OPEN BORDERLESS STUDIO STAGE */
     .showcase-sec {
       max-width: 1240px;
       margin: 0 auto;
       padding: 96px 32px 128px;
       position: relative;
     }
-    /* Minimalist Underline Tab Bar (Zero boxed pill frame) */
     .stage-tabs {
       display: flex;
       justify-content: center;
@@ -356,13 +340,14 @@
       flex-direction: column;
       gap: 48px;
     }
-    /* Borderless Editorial Feature Notes with Subtle Left Hairline Indicator */
     .editorial-note {
       padding-left: 20px;
       border-left: 1px solid rgba(255, 255, 255, 0.09);
       transition: border-color 0.3s ease, opacity 0.3s ease;
-      opacity: 0.68;
+      opacity: 0.65;
+      cursor: pointer;
     }
+    .editorial-note:hover { opacity: 0.9; }
     .editorial-note.lit {
       opacity: 1;
       border-left-color: var(--icon-violet);
@@ -374,9 +359,7 @@
       margin-bottom: 8px;
       display: block;
     }
-    .editorial-note.lit .note-kicker {
-      color: var(--icon-cyan);
-    }
+    .editorial-note.lit .note-kicker { color: var(--icon-cyan); }
     .editorial-note h3 {
       font-size: 20px;
       font-weight: 620;
@@ -414,7 +397,7 @@
       border-radius: 42px;
       overflow: hidden;
       aspect-ratio: 760 / 1650;
-      background: #06080c;
+      background: #0b0d13;
     }
     .center-screen img {
       position: absolute;
@@ -423,17 +406,17 @@
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transform: scale(1.02);
+      transform: scale(1.015);
       transition:
-        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .center-screen img.active {
       opacity: 1;
       transform: scale(1);
     }
 
-    /* 4. RAYCAST EMERGING-FROM-DARKNESS MATRIX (Ultra-Matte Ghost Keys) */
+    /* 4. RAYCAST EMERGING-FROM-DARKNESS MATRIX */
     .matrix-section {
       max-width: 1240px;
       margin: 0 auto;
@@ -524,12 +507,17 @@
     .k-feature:nth-of-type(10) .k-icon { color: var(--emerald); }
     .k-text {
       font-size: 14px;
-      line-height: 1.52;
+      line-height: 1.54;
       color: var(--fg-muted);
     }
-    .k-text strong { color: #ffffff; font-weight: 600; }
+    .k-text strong {
+      display: block;
+      color: #ffffff;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
 
-    /* 5. OPEN SEAMLESS 2D MIXING INSTRUMENT (Zero outer wrapper box!) */
+    /* 5. OPEN SEAMLESS 2D VOCAL-TRACT & HARMONIC INTERACTION */
     .engine-section {
       max-width: 1240px;
       margin: 0 auto;
@@ -606,7 +594,6 @@
       pointer-events: none;
     }
 
-    /* Borderless Live Oscilloscope Canvas */
     .osc-open {
       padding: 8px 0;
       display: flex;
@@ -645,67 +632,139 @@
       padding-top: 16px;
     }
 
-    /* 6. BORDERLESS 10-THEME CINEMA GALLERY */
-    .gallery-section {
-      padding: 120px 0 132px;
-      overflow: hidden;
-    }
-    .gallery-head-wrap {
+    /* 6. APPLE-STYLE SINGLE FOCAL THEME SHOWCASE + JEWEL SWATCH DOTS (Zero cloned-face conveyor belt!) */
+    .themes-sec {
       max-width: 1240px;
-      margin: 0 auto 44px;
-      padding: 0 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 20px;
+      margin: 0 auto;
+      padding: 124px 32px;
+      position: relative;
     }
-    .gallery-head-wrap h2 {
-      font-size: clamp(28px, 3.6vw, 42px);
+    .themes-layout {
+      display: grid;
+      grid-template-columns: 1fr 330px 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .themes-copy h2 {
+      font-size: clamp(28px, 3.4vw, 40px);
       letter-spacing: -0.03em;
-      margin: 0;
+      line-height: 1.18;
+      margin: 0 0 14px;
     }
-    .gallery-mask {
-      width: 100%;
-      overflow: hidden;
-      padding: 16px 0 28px;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    }
-    .gallery-rail {
-      display: flex;
-      gap: 28px;
-      width: max-content;
-      will-change: transform;
-    }
-    .skin-item {
-      width: 248px;
-      flex-shrink: 0;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .skin-item:hover { transform: translate3d(0, -8px, 0); }
-    .skin-item img {
-      width: 100%;
-      border-radius: 22px;
-      aspect-ratio: 348 / 582;
-      object-fit: cover;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
-    }
-    .skin-meta {
-      display: flex;
-      justify-content: space-between;
-      padding: 12px 4px 0;
-      font-size: 13px;
-      font-weight: 560;
-      color: rgba(240, 243, 250, 0.88);
-    }
-    .skin-meta span:last-child {
+    .themes-copy p {
+      font-size: 15px;
       color: var(--fg-muted);
-      font-weight: 420;
-      font-size: 12px;
+      margin: 0;
+      line-height: 1.68;
+      max-width: 340px;
     }
 
-    /* 7. OPEN FULL-BLEED BETA INVITATION (Zero plastic box!) */
+    .theme-stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .theme-ambient-aura {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 440px;
+      height: 520px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--theme-aura, rgba(255, 206, 102, 0.16)) 0%, transparent 68%);
+      pointer-events: none;
+      transition: background 0.55s ease;
+      z-index: 0;
+    }
+    .theme-phone {
+      position: relative;
+      z-index: 2;
+      width: 318px;
+      border-radius: 48px;
+      padding: 8px;
+      background: linear-gradient(155deg, #3c4250 0%, #14171f 48%, #262b36 100%);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.90), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+    .theme-screen {
+      position: relative;
+      border-radius: 41px;
+      overflow: hidden;
+      aspect-ratio: 680 / 1476;
+      background: #06080c;
+    }
+    .theme-screen img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .theme-screen img.active { opacity: 1; }
+
+    /* Right Column: Apple Swatch Selector & Theme Readout */
+    .swatch-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .swatch-btn {
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      padding: 3px;
+      background: transparent;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+    .swatch-btn:hover { transform: scale(1.1); }
+    .swatch-btn.active {
+      border-color: rgba(255, 255, 255, 0.85);
+      transform: scale(1.08);
+    }
+    .swatch-core {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+    }
+    .swatch-title {
+      font-size: 22px;
+      font-weight: 630;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+    .swatch-sub {
+      font-size: 13px;
+      color: var(--fg-muted);
+      margin: 0 0 12px;
+    }
+    .swatch-desc {
+      font-size: 14.5px;
+      color: var(--fg-muted);
+      line-height: 1.66;
+      margin: 0;
+      max-width: 340px;
+    }
+    .swatch-foot {
+      font-size: 12px;
+      color: var(--fg-dim);
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* 7. OPEN FULL-BLEED BETA INVITATION */
     .final-sec {
       position: relative;
       padding: 120px 32px 128px;
@@ -798,14 +857,17 @@
 
     @media (max-width: 1024px) {
       .nav-center, .corner-qr { display: none; }
-      .stage-grid, .matrix-section, .synth-open { grid-template-columns: 1fr; }
+      .stage-grid, .matrix-section, .synth-open, .themes-layout { grid-template-columns: 1fr; }
       .stage-col { gap: 28px; }
+      .themes-copy, .swatch-panel { align-items: center; text-align: center; }
+      .themes-copy p, .swatch-desc { margin: 0 auto; }
+      .swatch-row { justify-content: center; }
       .final-inner { flex-direction: column; text-align: center; }
     }
     @media (max-width: 680px) {
       .navbar { padding: 0 20px; }
       .hero { min-height: 88vh; padding: 104px 20px 36px; }
-      .showcase-sec, .matrix-section, .engine-section, .final-sec { padding: 72px 20px; }
+      .showcase-sec, .matrix-section, .engine-section, .themes-sec, .final-sec { padding: 72px 20px; }
       .stage-tabs { gap: 22px; }
       .keygrid { grid-template-columns: repeat(2, 1fr); }
       .k-ghost { display: none; }
@@ -827,7 +889,7 @@
         <a href="#studio">实机画面</a>
         <a href="#architecture">核心体验</a>
         <a href="#engine">混声交互</a>
-        <a href="#skins">十款主题</a>
+        <a href="#skins">实拍主题</a>
         <a href="./support.html">使用说明</a>
         <a href="./privacy.html">隐私政策</a>
       </nav>
@@ -840,17 +902,17 @@
   </header>
 
   <main id="top">
-    <!-- 2. HERO: LIVING APP-ICON CONCENTRIC DIAL & TRI-COLOR GABOR HARMONIC WAVE -->
+    <!-- 2. HERO: CLEAN LIVING APP-ICON CONCENTRIC DIAL & TRI-COLOR GABOR WAVE -->
     <section class="hero">
       <canvas id="iconShaderCanvas"></canvas>
 
       <div class="hero-copy fade-up visible">
         <div class="hero-eyebrow mono">iOS 17+ · Real-Time Vocal Camera</div>
 
-        <h1>让每一次发声，<span class="tri-text">清晰可见。</span></h1>
+        <h1>让每一次发声，<span class="tri-text">清晰可见</span></h1>
 
         <p class="hero-lead">
-          实时捕捉音高音准、混声状态、泛音共鸣与口型姿态。边唱边录 1080P 竖屏视频，唱完即出清晰易懂的发声分析报告。
+          实时捕捉音高音准、声道共鸣、混声状态与口型姿态，边唱边录 1080P 竖屏视频，唱完即出清晰易懂的发声分析报告
         </p>
 
         <div class="hero-actions">
@@ -862,9 +924,7 @@
         </div>
       </div>
 
-      <div class="hero-dial-spacer">
-        <span class="dial-caption mono">48 kHz Harmonic Resonance · Move cursor to interact</span>
-      </div>
+      <div class="hero-dial-spacer"></div>
 
       <div class="corner-qr" data-open-qr title="点击放大内测群二维码">
         <span class="corner-qr-note">微信扫码进内测群 ↓</span>
@@ -879,44 +939,44 @@
     <!-- 3. OPEN BORDERLESS STUDIO STAGE -->
     <section class="showcase-sec fade-up" id="studio">
       <div class="stage-tabs" role="tablist">
-        <button class="stage-tab active" type="button" data-deck="0">声带与喉部视图</button>
+        <button class="stage-tab active" type="button" data-deck="0">声道共鸣与喉部</button>
         <button class="stage-tab" type="button" data-deck="1">泛音与元音视图</button>
         <button class="stage-tab" type="button" data-deck="2">前后对比报告</button>
       </div>
 
       <div class="stage-grid">
         <div class="stage-col">
-          <div class="editorial-note lit" id="wingLeftTop">
-            <span class="note-kicker mono">01 / REGISTER &amp; CLOSURE</span>
-            <h3>混声状态，不再靠猜</h3>
-            <p>直观呈现声门闭合趋势与真假声协同比例，分清通透高音与挤卡发紧。</p>
+          <div class="editorial-note lit" data-deck-note="0" id="wingLeftTop">
+            <span class="note-kicker mono">01 / RESONANCE &amp; LARYNX</span>
+            <h3>喉位气息与混声，一目了然</h3>
+            <p>实时可视化面罩与胸腔共鸣分布、解耦喉位稳定度及真假声肌力协同，高音发紧还是通透一看便知。</p>
           </div>
-          <div class="editorial-note" id="wingLeftBot">
+          <div class="editorial-note" data-deck-note="1" id="wingLeftBot">
             <span class="note-kicker mono">02 / OVERTONES &amp; VIBRATO</span>
             <h3>高音共鸣与稳定颤音</h3>
-            <p>实时追踪 2.5–3.5 kHz 歌手共振峰与自然颤音波形，有效过滤环境杂音。</p>
+            <p>实时追踪 2.5–3.5 kHz 歌手共振峰与自然颤音波形，有效过滤环境杂音干扰。</p>
             <canvas id="deckWaveCanvas"></canvas>
           </div>
         </div>
 
         <div class="center-device">
           <div class="center-screen">
-            <img class="active" id="deckImg0" src="./screen-anatomy.jpg" alt="声带闭合与喉部肌群实机画面" />
+            <img class="active" id="deckImg0" src="./screen-anatomy.jpg" alt="声道共鸣与喉部肌群实机画面" />
             <img id="deckImg1" src="./screen-acoustics.jpg" alt="泛音金属芯与元音空间实机画面" />
-            <img id="deckImg2" src="./card-compare.jpg" alt="练前练后对比报告卡" />
+            <img id="deckImg2" src="./screen-compare.jpg" alt="练前练后完整量化对比报告" />
           </div>
         </div>
 
         <div class="stage-col">
-          <div class="editorial-note" id="wingRightTop">
+          <div class="editorial-note" data-deck-note="1" id="wingRightTop">
             <span class="note-kicker mono">03 / TRUEDEPTH POSTURE</span>
             <h3>口型与姿态实时提醒</h3>
-            <p>利用前置原深感镜头监测张口度与仰头借力，拿麦半遮嘴也能稳定识别。</p>
+            <p>利用前置原深感镜头监测张口度与仰头借力，手持麦克风半遮嘴也能稳定识别。</p>
           </div>
-          <div class="editorial-note" id="wingRightBot">
-            <span class="note-kicker mono">04 / RECORD OR IMPORT</span>
-            <h3>直录成片，也能导入旧视频</h3>
-            <p>单耳戴耳机跟伴奏直录 1080P 视频，也支持导入相册视频自动生成分析图层。</p>
+          <div class="editorial-note" data-deck-note="2" id="wingRightBot">
+            <span class="note-kicker mono">04 / REPORT &amp; IMPORT</span>
+            <h3>前后量化对比与视频导入</h3>
+            <p>唱完自动生成音域与前后纠音对比长图，也支持导入相册旧视频离线补全声学画面。</p>
           </div>
         </div>
       </div>
@@ -928,8 +988,8 @@
     <section class="matrix-section fade-up" id="architecture">
       <div class="matrix-editorial">
         <h2>
-          不止告诉你音准没准。
-          <span>更帮你看懂高音卡在哪、怎么练更轻松。</span>
+          不止告诉你音准没准
+          <span>更帮你看懂高音卡在哪，怎么练更轻松</span>
         </h2>
         <button class="btn-primary" type="button" data-open-qr style="height:42px; padding:0 22px; font-size:14px;">
           <span>加入首轮内测</span>
@@ -948,20 +1008,20 @@
           <div class="k-cell k-ghost mono">TA:CT</div>
           <div class="k-cell k-feature">
             <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <div class="k-text"><strong>毫秒级跟唱反馈.</strong> 小于 35ms 本机低延迟，每一句换声实时同步响应。</div>
+            <div class="k-text"><strong>毫秒级跟唱反馈</strong>小于 35ms 本机低延迟，每一句换声实时同步响应。</div>
           </div>
           <div class="k-cell k-feature">
             <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12h18M12 3v18"/></svg>
-            <div class="k-text"><strong>六档二维混声.</strong> 告别“真假声一条线”，胸混、平衡混、强混、头混一目了然。</div>
+            <div class="k-text"><strong>六档二维混声</strong>告别“真假声一条线”，胸混、平衡混、强混与头混一目了然。</div>
           </div>
 
           <div class="k-cell k-feature">
             <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18l5-5 4 4 7-8"/><path d="M15 9h5v5"/></svg>
-            <div class="k-text"><strong>钢琴带练与测音域.</strong> 内置施坦威音阶跟练与 30 秒音域体检，练前练后量化对比。</div>
+            <div class="k-text"><strong>钢琴带练与测音域</strong>内置施坦威音阶跟练与 30 秒音域体检，练前练后量化对比。</div>
           </div>
           <div class="k-cell k-feature">
             <svg class="k-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 4v5c0 5-3.2 8.4-7 9-3.8-.6-7-4-7-9V7l7-4z"/></svg>
-            <div class="k-text"><strong>本机处理零上传.</strong> 无需注册账号，所有录音与面部姿态只留在你的手机里。</div>
+            <div class="k-text"><strong>本机处理零上传</strong>无需注册账号，所有录音与面部姿态只留在你的手机里。</div>
           </div>
           <div class="k-cell k-ghost mono">HNR<small>dB</small></div>
 
@@ -976,35 +1036,35 @@
 
     <div class="section-divider"></div>
 
-    <!-- 5. OPEN SEAMLESS 2D MIXING INSTRUMENT -->
+    <!-- 5. OPEN SEAMLESS 2D VOCAL-TRACT & HARMONIC INTERACTION -->
     <section class="engine-section fade-up" id="engine">
       <div class="wide-head">
         <div>
           <span class="note-kicker mono" style="color:var(--icon-cyan); margin-bottom:10px;">INTERACTIVE MIX PAD</span>
-          <h2>滑动光标，体验二维混声变化</h2>
+          <h2>滑动光标，感受声道共鸣与混声变化</h2>
         </div>
-        <p>横向感受胸声到头声过渡，纵向感受声门闭合强弱，右侧内镜与三色泛音谱实时联动。</p>
+        <p>横向感受胸声到头声过渡，纵向感受发声闭合强弱，右侧喉位共鸣与三色泛音谱实时联动。</p>
       </div>
 
       <div class="synth-open">
         <div class="pad-surface" id="synthPad">
           <div class="pad-lines"></div>
           <span class="pad-tag mono" style="top:14px; left:16px;">↑ 闭合集中 · 高频泛音明亮</span>
-          <span class="pad-tag mono" style="bottom:14px; left:16px;">↓ 边缘轻贴 · 气声柔和松弛</span>
+          <span class="pad-tag mono" style="bottom:14px; left:16px;">↓ 边缘轻贴 · 气息柔和松弛</span>
           <span class="pad-tag mono" style="bottom:14px; right:16px;">头声比例增加 →</span>
-          <span class="pad-tag mono" style="top:14px; right:16px; color:rgba(244,104,92,0.72);">左上极区：过度挤压提醒</span>
+          <span class="pad-tag mono" style="top:14px; right:16px; color:rgba(244,104,92,0.72);">左上极区：抬喉挤压提醒</span>
           <div class="pad-orb" id="synthOrb"></div>
         </div>
 
         <div class="osc-open">
           <div class="osc-head">
             <div class="osc-title" id="oscTitle">强混金属芯 · A#4</div>
-            <div class="osc-status mono" id="oscStatus">2.9kHz 共振峰聚焦</div>
+            <div class="osc-status mono" id="oscStatus">2.9kHz 面罩共鸣聚焦</div>
           </div>
           <canvas id="oscCanvas"></canvas>
           <div class="osc-metrics mono">
-            <span id="oscM1">声门闭合 76%</span>
-            <span id="oscM2">假声带 外展通透</span>
+            <span id="oscM1">喉位状态 稳定 -0.02</span>
+            <span id="oscM2">面罩共鸣 78%</span>
             <span id="oscM3">纯净度 HNR 21.2 dB</span>
           </div>
         </div>
@@ -1013,18 +1073,38 @@
 
     <div class="section-divider"></div>
 
-    <!-- 6. BORDERLESS 10 STUDIO THEMES GALLERY -->
-    <section class="gallery-section fade-up" id="skins">
-      <div class="gallery-head-wrap">
-        <div>
-          <span class="note-kicker mono" style="color:var(--icon-gold); margin-bottom:10px;">10 VISUAL THEMES</span>
-          <h2>十款实拍主题，适配不同曲风</h2>
+    <!-- 6. APPLE-STYLE SINGLE FOCAL STUDIO THEME SHOWCASE (No cloned-face conveyor belt!) -->
+    <section class="themes-sec fade-up" id="skins">
+      <div class="themes-layout">
+        <div class="themes-copy">
+          <span class="note-kicker mono" style="color:var(--icon-gold); margin-bottom:12px;">STUDIO THEMES</span>
+          <h2>十款实拍皮肤，<br />随曲风一键切换</h2>
+          <p>底层声学数据与视觉主题完全解耦。组件支持双指自由拖拽与缩放，直录或导入视频随时换肤。</p>
         </div>
-        <p style="font-size:15px; color:var(--fg-muted); margin:0;">组件位置与大小支持双指自由调整，直录或导入视频随时换肤。</p>
-      </div>
 
-      <div class="gallery-mask">
-        <div class="gallery-rail" id="skinRail"></div>
+        <div class="theme-stage-wrap">
+          <div class="theme-ambient-aura" id="themeAura"></div>
+          <div class="theme-phone">
+            <div class="theme-screen" id="themeScreen">
+              <img class="active" data-t="0" src="./theme-gold.jpg" alt="黑金CT 主题" loading="lazy" />
+              <img data-t="1" src="./theme-glass.jpg" alt="冰透磨砂 主题" loading="lazy" />
+              <img data-t="2" src="./theme-ink.jpg" alt="水墨丹青 主题" loading="lazy" />
+              <img data-t="3" src="./theme-studio.jpg" alt="复古录音棚 主题" loading="lazy" />
+              <img data-t="4" src="./theme-neon.jpg" alt="暗夜霓虹 主题" loading="lazy" />
+              <img data-t="5" src="./theme-emerald.jpg" alt="翡翠声纳 主题" loading="lazy" />
+            </div>
+          </div>
+        </div>
+
+        <div class="swatch-panel">
+          <div class="swatch-row" id="swatchRow" role="tablist" aria-label="切换实拍主题"></div>
+          <div>
+            <h3 class="swatch-title" id="themeTitle">黑金CT</h3>
+            <div class="swatch-sub mono" id="themeSub">OBSIDIAN GOLD · 曜石鎏金</div>
+            <p class="swatch-desc" id="themeDesc">深邃黑曜石半透底搭配鎏金刻度与高光描边，声学层析辨识度最强，适合高音拆解与专业翻唱。</p>
+          </div>
+          <div class="swatch-foot">App 内共提供 10 款主题皮肤（另含实拍极简、高对比教学、落日玫瑰、深海极光）</div>
+        </div>
       </div>
     </section>
 
@@ -1070,7 +1150,7 @@
   <footer>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <img src="./favicon.png" alt="" width="19" height="19" style="border-radius:4.5px;" />
-      <span>© 2026 声带CT (Vocal CT) · 联系邮箱：<span class="mono">857046566@qq.com</span></span>
+      <span>© 2027 声带CT (Vocal CT) · 联系邮箱：<span class="mono">857046566@qq.com</span></span>
       <a id="icpLink" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="display:none;"></a>
     </div>
     <div class="footer-nav">
@@ -1087,19 +1167,16 @@
       el.style.display = "inline";
     }
 
-    // Header subtle backdrop only on scroll
     const siteHeader = document.getElementById("siteHeader");
     window.addEventListener("scroll", () => {
       siteHeader.classList.toggle("scrolled", window.scrollY > 28);
     }, { passive: true });
 
-    // GPU-only scroll reveal
     const obs = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
     }, { threshold: 0.12 });
     document.querySelectorAll(".fade-up").forEach((el) => obs.observe(el));
 
-    // QR Modal
     const modal = document.getElementById("qrModal");
     document.querySelectorAll("[data-open-qr]").forEach((el) => {
       el.addEventListener("click", () => modal.classList.add("open"));
@@ -1107,7 +1184,7 @@
     document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
-    // 1. LIVING APP-ICON WEBGL SDF SHADER (120fps)
+    // 1. LIVING APP-ICON WEBGL SDF SHADER (Positioned cleanly below Hero buttons — never collides with subtitle!)
     (function initLivingAppIconShader() {
       const canvas = document.getElementById("iconShaderCanvas");
       const gl = canvas.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -1139,8 +1216,8 @@
         }
 
         void main() {
-          vec2 centerPx = vec2(u_res.x * 0.5, u_res.y * 0.275);
-          float scale = min(u_res.x * 0.50, u_res.y * 0.53);
+          vec2 centerPx = vec2(u_res.x * 0.5, u_res.y * 0.255);
+          float scale = min(u_res.x * 0.44, u_res.y * 0.45);
           vec2 p = (gl_FragCoord.xy - centerPx) / scale;
 
           vec2 mShift = (u_mouse - 0.5) * vec2(0.08, 0.05);
@@ -1148,7 +1225,7 @@
           float r = length(q);
           float ang = atan(q.y, q.x);
 
-          vec3 col = mix(vec3(0.044, 0.062, 0.090), vec3(0.0235, 0.031, 0.047), smoothstep(0.0, 1.35, r));
+          vec3 col = mix(vec3(0.042, 0.058, 0.085), vec3(0.0235, 0.031, 0.047), smoothstep(0.0, 1.35, r));
           vec3 specCol = iconSpectrum(q.x / 0.68);
           float waveAura = exp(-abs(q.y) * 4.6) * smoothstep(0.95, 0.05, abs(q.x));
           col += specCol * waveAura * 0.12;
@@ -1156,15 +1233,15 @@
           vec3 ringTint = mix(vec3(0.76, 0.82, 0.90), vec3(0.95, 0.84, 0.66), smoothstep(-0.6, 0.6, q.x));
           float px = 1.5 / scale;
 
-          col += ringTint * smoothstep(px * 1.4, 0.0, abs(r - 0.84)) * 0.40;
+          col += ringTint * smoothstep(px * 1.4, 0.0, abs(r - 0.84)) * 0.38;
 
           float cardAng = min(abs(sin(ang)), abs(cos(ang)));
           float crossMask = smoothstep(px * 1.6, 0.0, cardAng * r) * smoothstep(0.036, 0.008, abs(r - 0.84));
-          col += vec3(0.98, 0.90, 0.74) * crossMask * 0.72;
+          col += vec3(0.98, 0.90, 0.74) * crossMask * 0.70;
 
           float a2 = ang - u_time * 0.07;
           float seg2 = smoothstep(-0.15, 0.05, sin(a2 * 4.0 + 0.8));
-          col += ringTint * smoothstep(px * 1.5, 0.0, abs(r - 0.785)) * seg2 * 0.32;
+          col += ringTint * smoothstep(px * 1.5, 0.0, abs(r - 0.785)) * seg2 * 0.30;
 
           float a3 = ang + u_time * 0.045;
           float tickIdx = a3 * (120.0 / (2.0 * PI));
@@ -1180,7 +1257,7 @@
 
           float a4 = ang - u_time * 0.09;
           float seg4 = smoothstep(-0.25, 0.1, cos(a4 * 2.0 - 0.5));
-          col += mix(vec3(0.98, 0.85, 0.62), specCol, 0.35) * smoothstep(px * 1.4, 0.0, abs(r - 0.635)) * seg4 * 0.46;
+          col += mix(vec3(0.98, 0.85, 0.62), specCol, 0.35) * smoothstep(px * 1.4, 0.0, abs(r - 0.635)) * seg4 * 0.44;
 
           float xNorm = q.x / 0.56;
           float env = exp(-3.45 * xNorm * xNorm) * smoothstep(1.06, 0.82, abs(xNorm));
@@ -1266,25 +1343,26 @@
       requestAnimationFrame(frame);
     })();
 
-    // 2. OPEN STUDIO STAGE SWITCHER + TRI-COLOR WAVE
+    // 2. OPEN STUDIO STAGE SWITCHER (Tabs & Clicking Notes Both Work!)
     (function initStudioDeck() {
       const tabs = document.querySelectorAll("[data-deck]");
+      const notes = document.querySelectorAll("[data-deck-note]");
       const imgs = [document.getElementById("deckImg0"), document.getElementById("deckImg1"), document.getElementById("deckImg2")];
-      const wings = [
+      const defaultWings = [
         document.getElementById("wingLeftTop"),
         document.getElementById("wingRightTop"),
-        document.getElementById("wingLeftBot")
+        document.getElementById("wingRightBot")
       ];
 
-      tabs.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.deck);
-          tabs.forEach((b) => b.classList.toggle("active", b === btn));
-          imgs.forEach((im, i) => im.classList.toggle("active", i === idx));
-          document.querySelectorAll(".editorial-note").forEach((w) => w.classList.remove("lit"));
-          if (wings[idx]) wings[idx].classList.add("lit");
-        });
-      });
+      function selectDeck(idx, activeNoteEl) {
+        tabs.forEach((b) => b.classList.toggle("active", Number(b.dataset.deck) === idx));
+        imgs.forEach((im, i) => im.classList.toggle("active", i === idx));
+        notes.forEach((w) => w.classList.remove("lit"));
+        (activeNoteEl || defaultWings[idx]).classList.add("lit");
+      }
+
+      tabs.forEach((btn) => btn.addEventListener("click", () => selectDeck(Number(btn.dataset.deck))));
+      notes.forEach((note) => note.addEventListener("click", () => selectDeck(Number(note.dataset.deckNote), note)));
 
       const c = document.getElementById("deckWaveCanvas");
       if (!c) return;
@@ -1362,7 +1440,7 @@
       requestAnimationFrame(updateLight);
     })();
 
-    // 4. SPRING-DAMPED TRI-SPECTRUM 2D MIXING SYNTHESIZER
+    // 4. SPRING-DAMPED 2D VOCAL-TRACT RESONANCE & HARMONIC SYNTHESIZER
     (function initSpringSynth() {
       const pad = document.getElementById("synthPad");
       const orb = document.getElementById("synthOrb");
@@ -1407,25 +1485,28 @@
         const airy = cy > 0.66;
         const heady = cx > 0.62 && cy >= 0.35;
 
-        let title = "平衡混声 · G4", st = "真假声顺滑衔接", col = "#a89afc", ff = "外展放松";
+        let title = "平衡混声 · G4", st = "喉位沉稳 · 真假声顺滑", col = "#a89afc";
         if (strain) {
-          title = "过度挤压提醒 · C5"; st = "室带参与夹紧 · 建议放松下颌"; col = "#f4685c"; ff = "偏紧内收";
+          title = "抬喉挤压提醒 · C5"; st = "喉位上提偏紧 · 建议放松下颌"; col = "#f4685c";
         } else if (!airy && closure >= 0.60 && cx >= 0.42) {
-          title = "强混金属芯 · A#4"; st = "2.9kHz 高频泛音明亮通透"; col = "#fcdca6"; ff = "外展通透";
+          title = "强混金属芯 · A#4"; st = "2.9kHz 面罩共鸣聚焦"; col = "#fcdca6";
         } else if (airy) {
-          title = "柔和弱混 · F4"; st = "声带边缘轻贴 · 气息松弛"; col = "#70c4ff"; ff = "完全舒展";
+          title = "柔和弱混 · F4"; st = "气流轻柔 · 咽腔放松"; col = "#70c4ff";
         } else if (heady) {
-          title = "清亮头混 · C#5"; st = "头声主导 · 音色轻盈集中"; col = "#70c4ff";
+          title = "清亮头混 · C#5"; st = "头腔共鸣主导 · 轻盈集中"; col = "#70c4ff";
         } else if (cx < 0.38) {
-          title = "扎实胸声 · D4"; st = "中低音区厚实稳定"; col = "#fcdca6";
+          title = "扎实胸声 · D4"; st = "胸腔共鸣厚实稳定"; col = "#fcdca6";
         }
+
+        const larynxPos = strain ? "+0.44 偏高" : (airy ? "-0.08 放松" : (closure > 0.6 ? "+0.05 稳沉" : "-0.02 稳定"));
+        const maskPct = Math.round(Math.min(94, Math.max(24, (cx * 55 + closure * 42))));
 
         document.getElementById("oscTitle").textContent = title;
         const stEl = document.getElementById("oscStatus");
         stEl.textContent = st;
         stEl.style.color = col;
-        document.getElementById("oscM1").textContent = `声门闭合 ${Math.round(closure * 86 + 10)}%`;
-        document.getElementById("oscM2").textContent = `假声带 ${ff}`;
+        document.getElementById("oscM1").textContent = `喉位状态 ${larynxPos}`;
+        document.getElementById("oscM2").textContent = `面罩共鸣 ${maskPct}%`;
         document.getElementById("oscM3").textContent = `纯净度 HNR ${(strain ? 10.6 : 22.8 - cy * 7.2).toFixed(1)} dB`;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1437,36 +1518,72 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        const gx = w * 0.20, gy = h * 0.52, gr = Math.min(w * 0.16, h * 0.41);
-        ctx.strokeStyle = "rgba(168, 154, 252, 0.20)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "rgba(252, 220, 166, 0.14)";
-        ctx.setLineDash([4, 6]);
-        ctx.beginPath(); ctx.arc(gx, gy, gr + 7, phase * 0.2, phase * 0.2 + Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
+        // Left: Sagittal Resonance & Larynx Elevation Column (面罩 / 喉位 / 胸腔 + flowing breath stream)
+        const lx = w * 0.17;
+        const topY = h * 0.22, midY = h * 0.54, botY = h * 0.84;
 
-        const ffSpread = gr * (strain ? 0.23 : 0.48);
-        ctx.strokeStyle = strain ? "rgba(244,104,92,0.85)" : "rgba(112,196,255,0.45)";
-        ctx.lineWidth = 1.8;
-        [-1, 1].forEach((d) => {
+        // Vertical vocal tract breath spine
+        const spineGrad = ctx.createLinearGradient(0, botY, 0, topY);
+        spineGrad.addColorStop(0, "rgba(112, 196, 255, 0.35)");
+        spineGrad.addColorStop(0.5, "rgba(168, 154, 252, 0.55)");
+        spineGrad.addColorStop(1, "rgba(252, 220, 166, 0.72)");
+        ctx.strokeStyle = spineGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, botY);
+        ctx.lineTo(lx, topY);
+        ctx.stroke();
+
+        // Rising breath particles along vocal tract
+        for (let b = 0; b < 5; b++) {
+          const prog = (phase * 0.32 + b * 0.2) % 1.0;
+          const by = botY - prog * (botY - topY);
+          const bx = lx + Math.sin(prog * 9 + phase) * (airy ? 5 : 2);
+          ctx.fillStyle = strain ? "#f4685c" : (prog > 0.6 ? "#fcdca6" : "#70c4ff");
+          ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.75;
           ctx.beginPath();
-          ctx.moveTo(gx + d * ffSpread, gy - gr * 0.6);
-          ctx.quadraticCurveTo(gx + d * ffSpread * 0.65, gy, gx + d * ffSpread, gy + gr * 0.6);
-          ctx.stroke();
-        });
-
-        const accent = strain ? "#f4685c" : (closure > 0.58 ? "#fcdca6" : "#70c4ff");
-        const vib = 0.5 + 0.5 * Math.sin(phase * (3.0 + cx * 2.2));
-        const slit = Math.max(1.3, (0.04 + (1 - closure) * 0.22) * gr * (0.38 + 0.62 * vib));
-        const len = gr * (0.55 + cx * 0.22);
-        ctx.fillStyle = accent; ctx.globalAlpha = 0.20;
-        ctx.beginPath(); ctx.ellipse(gx, gy, slit + 7, len, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 0.95; ctx.strokeStyle = accent; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(gx, gy, slit, len, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.globalAlpha = 1;
 
-        const bx0 = w * 0.44, bw = (w * 0.52) / 10;
+        // Mask Resonance Aura (top node)
+        const maskR = 14 + (maskPct / 100) * 18 + Math.sin(phase * 2.5) * 1.6;
+        const mGrad = ctx.createRadialGradient(lx, topY, 2, lx, topY, maskR);
+        mGrad.addColorStop(0, strain ? "rgba(244,104,92,0.55)" : "rgba(252,220,166,0.68)");
+        mGrad.addColorStop(1, "rgba(252,220,166,0)");
+        ctx.fillStyle = mGrad;
+        ctx.beginPath(); ctx.arc(lx, topY, maskR, 0, Math.PI * 2); ctx.fill();
+
+        // Chest Resonance Aura (bottom node)
+        const chestStr = Math.max(0.2, 1.0 - cx * 0.7);
+        const chestR = 12 + chestStr * 18;
+        const cGrad = ctx.createRadialGradient(lx, botY, 2, lx, botY, chestR);
+        cGrad.addColorStop(0, "rgba(112,196,255,0.58)");
+        cGrad.addColorStop(1, "rgba(112,196,255,0)");
+        ctx.fillStyle = cGrad;
+        ctx.beginPath(); ctx.arc(lx, botY, chestR, 0, Math.PI * 2); ctx.fill();
+
+        // Larynx Marker Node (rises visibly when strained, stays steady in sweet spot otherwise)
+        const larynxOffset = strain ? -18 : (closure * 8 - 4);
+        const ly = midY + larynxOffset;
+        ctx.strokeStyle = strain ? "#f4685c" : "#6ee2b3";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = strain ? "#f4685c" : "#6ee2b3";
+        ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, Math.PI * 2); ctx.fill();
+
+        // Crisp labels next to vertical resonance column
+        ctx.fillStyle = "rgba(214,224,242,0.55)";
+        ctx.font = "11px -apple-system, PingFang SC, sans-serif";
+        ctx.fillText("面罩", lx + 26, topY + 4);
+        ctx.fillStyle = strain ? "#f4685c" : "#6ee2b3";
+        ctx.fillText("喉位", lx + 26, ly + 4);
+        ctx.fillStyle = "rgba(214,224,242,0.55)";
+        ctx.fillText("胸腔", lx + 26, botY + 4);
+
+        // Right: H1..H10 Tri-Spectrum Harmonic Bars
+        const bx0 = w * 0.42, bw = (w * 0.54) / 10;
         for (let i = 0; i < 10; i++) {
           const slope = Math.pow(0.84 + closure * 0.14, i);
           const formant = (i >= 4 && i <= 6) ? (0.48 + closure * 0.72) : 1.0;
@@ -1492,41 +1609,71 @@
       requestAnimationFrame(tick);
     })();
 
-    // 5. BORDERLESS 10-THEME GALLERY
-    (function initSkinGallery() {
-      const SKINS = [
-        { idx: 2, name: "黑金CT", sub: "曜石鎏金" },
-        { idx: 0, name: "实拍极简", sub: "大字短视频" },
-        { idx: 1, name: "冰透磨砂", sub: "冷银水晶" },
-        { idx: 8, name: "水墨丹青", sub: "玄墨朱砂" },
-        { idx: 3, name: "暗夜霓虹", sub: "电光青紫" },
-        { idx: 4, name: "复古录音棚", sub: "暖橘胶片" },
-        { idx: 5, name: "高对比", sub: "远距教学" },
-        { idx: 6, name: "翡翠声纳", sub: "清透监护" },
-        { idx: 7, name: "落日玫瑰", sub: "柔粉流金" },
-        { idx: 9, name: "深海极光", sub: "午夜蓝青" }
+    // 5. APPLE-STYLE SINGLE FOCAL STUDIO THEME SWITCHER
+    (function initThemeSwitcher() {
+      const THEMES = [
+        {
+          name: "黑金CT", sub: "OBSIDIAN GOLD · 曜石鎏金",
+          swatch: "linear-gradient(135deg, #ffce66 0%, #7d5b1f 100%)",
+          aura: "rgba(255, 206, 102, 0.16)",
+          desc: "深邃黑曜石半透底搭配鎏金刻度与高光描边，声学层析辨识度最强，适合高音拆解与专业翻唱。"
+        },
+        {
+          name: "冰透磨砂", sub: "LIQUID GLASS · 冷银水晶",
+          swatch: "linear-gradient(135deg, #b8f4ff 0%, #3d6d9e 100%)",
+          aura: "rgba(144, 236, 255, 0.16)",
+          desc: "冷银光学边框配深海蓝烟熏衬底，在明亮白墙或自然光下自拍依然清透锐利。"
+        },
+        {
+          name: "水墨丹青", sub: "XUAN INK · 玄墨朱砂",
+          swatch: "linear-gradient(135deg, #fc8262 0%, #382a2a 100%)",
+          aura: "rgba(252, 130, 98, 0.16)",
+          desc: "哑光宣墨底配温润朱砂印红，克制雅致，特别契合国风、古风、民谣与抒情慢歌翻唱。"
+        },
+        {
+          name: "复古录音棚", sub: "ANALOG STUDIO · 暖橘胶片",
+          swatch: "linear-gradient(135deg, #ff9a3a 0%, #4d2e1b 100%)",
+          aura: "rgba(255, 154, 58, 0.16)",
+          desc: "哑光暖炭灰配经典电子管琥珀荧光橘，充满胶片感与独立音乐人录音室氛围。"
+        },
+        {
+          name: "暗夜霓虹", sub: "CYBER NEON · 电光青紫",
+          swatch: "linear-gradient(135deg, #12f4ff 0%, #ff5cf4 100%)",
+          aura: "rgba(196, 92, 255, 0.18)",
+          desc: "适合 KTV 包厢、Livehouse 暗光环境或摇滚电音曲风，电光青紫撞色视觉张力十足。"
+        },
+        {
+          name: "翡翠声纳", sub: "EMERALD SONAR · 清透监护",
+          swatch: "linear-gradient(135deg, #54f8b0 0%, #154534 100%)",
+          aura: "rgba(84, 248, 176, 0.15)",
+          desc: "深林墨绿底配荧光薄荷波形，清爽护眼，适合长时间跟琴练声与音阶耐力训练。"
+        }
       ];
-      const rail = document.getElementById("skinRail");
-      rail.innerHTML = [...SKINS, ...SKINS].map((s) => `
-        <div class="skin-item">
-          <img src="./skin-${s.idx}.jpg" alt="${s.name}" loading="lazy" />
-          <div class="skin-meta"><span>${s.name}</span><span>${s.sub}</span></div>
-        </div>
-      `).join("");
 
-      let x = 0, speed = 0.52, targetSpeed = 0.52;
-      rail.addEventListener("pointerenter", () => { targetSpeed = 0.06; });
-      rail.addEventListener("pointerleave", () => { targetSpeed = 0.52; });
+      const row = document.getElementById("swatchRow");
+      const imgs = document.querySelectorAll("#themeScreen img");
+      const aura = document.getElementById("themeAura");
+      const titleEl = document.getElementById("themeTitle");
+      const subEl = document.getElementById("themeSub");
+      const descEl = document.getElementById("themeDesc");
 
-      function animateRail() {
-        speed += (targetSpeed - speed) * 0.06;
-        x -= speed;
-        const half = rail.scrollWidth / 2;
-        if (half > 0 && -x >= half) x += half;
-        rail.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
-        requestAnimationFrame(animateRail);
-      }
-      requestAnimationFrame(animateRail);
+      THEMES.forEach((t, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch-btn" + (i === 0 ? " active" : "");
+        btn.title = t.name;
+        btn.innerHTML = `<span class="swatch-core" style="background:${t.swatch}"></span>`;
+        btn.addEventListener("click", () => {
+          row.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          imgs.forEach((im, idx) => im.classList.toggle("active", idx === i));
+          aura.style.setProperty("--theme-aura", t.aura);
+          titleEl.textContent = t.name;
+          subEl.textContent = t.sub;
+          descEl.textContent = t.desc;
+        });
+        row.appendChild(btn);
+      });
     })();
 
     // 6. Dynamic WeChat Beta Group QR Sync
