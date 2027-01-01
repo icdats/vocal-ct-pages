@@ -256,7 +256,7 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      height: clamp(340px, 46vh, 450px);
+      height: clamp(360px, 47vh, 460px);
       pointer-events: none;
     }
 
@@ -866,7 +866,8 @@
     }
     @media (max-width: 680px) {
       .navbar { padding: 0 20px; }
-      .hero { min-height: 88vh; padding: 104px 20px 36px; }
+      .hero { min-height: 92vh; padding: 94px 20px 24px; }
+      .hero-dial-spacer { height: 270px; }
       .showcase-sec, .matrix-section, .engine-section, .themes-sec, .final-sec { padding: 72px 20px; }
       .stage-tabs { gap: 22px; }
       .keygrid { grid-template-columns: repeat(2, 1fr); }
@@ -1049,10 +1050,10 @@
       <div class="synth-open">
         <div class="pad-surface" id="synthPad">
           <div class="pad-lines"></div>
-          <span class="pad-tag mono" style="top:14px; left:16px;">↑ 闭合集中 · 高频泛音明亮</span>
-          <span class="pad-tag mono" style="bottom:14px; left:16px;">↓ 边缘轻贴 · 气息柔和松弛</span>
-          <span class="pad-tag mono" style="bottom:14px; right:16px;">头声比例增加 →</span>
-          <span class="pad-tag mono" style="top:14px; right:16px; color:rgba(244,104,92,0.72);">左上极区：抬喉挤压提醒</span>
+          <span class="pad-tag mono" style="top:14px; left:16px; color:rgba(244,104,92,0.74);">↖ 抬喉挤压警戒区</span>
+          <span class="pad-tag mono" style="top:14px; right:16px; color:rgba(252,220,166,0.76);">↗ 强混金属芯 · 高频聚焦</span>
+          <span class="pad-tag mono" style="bottom:14px; left:16px;">↙ 胸声 / 轻柔气息</span>
+          <span class="pad-tag mono" style="bottom:14px; right:16px;">↘ 清亮头声过渡</span>
           <div class="pad-orb" id="synthOrb"></div>
         </div>
 
@@ -1216,8 +1217,9 @@
         }
 
         void main() {
-          vec2 centerPx = vec2(u_res.x * 0.5, u_res.y * 0.255);
-          float scale = min(u_res.x * 0.44, u_res.y * 0.45);
+          float isPortrait = step(u_res.x, u_res.y);
+          vec2 centerPx = vec2(u_res.x * 0.5, u_res.y * mix(0.242, 0.215, isPortrait));
+          float scale = mix(min(u_res.x * 0.40, u_res.y * 0.415), u_res.x * 0.54, isPortrait);
           vec2 p = (gl_FragCoord.xy - centerPx) / scale;
 
           vec2 mShift = (u_mouse - 0.5) * vec2(0.08, 0.05);
